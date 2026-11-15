@@ -17,6 +17,7 @@ TABLE_FILE = kodi.data_file('core_saves.json')
 STATE_FILE = kodi.profile_file('saves_state.json')
 GAMES_DIR = 'special://profile/games'
 KODI_SAVE = 'savedata.srm'
+RC1_SAVESTATES = ('special://profile/Savestates/', 'special://masterprofile/Savestates/')
 
 _table = None
 
@@ -51,6 +52,36 @@ def kodi_save(launch_path):
         name = name[:end]
     folder = '{}_{:08x}'.format(name.decode('utf-8'), _crc32('/'.join(parts[-3:]).encode('utf-8')))
     return os.path.join(xbmcvfs.translatePath(GAMES_DIR), folder, KODI_SAVE)
+
+
+def carry_rc1_save(launch_path):
+    """Move a Kodi 22.0rc1 in-game save (<file>.sav and .rtc) into its new folder, keeping its time."""
+    new = kodi_save(launch_path)
+    if os.path.exists(new):
+        return None
+    # ProfileManager::GetSavestatesFolder: profile folder when it has its own, else master
+    for special in RC1_SAVESTATES:
+        base = xbmcvfs.translatePath(special)
+        if os.path.isdir(base):
+            break
+    else:
+        return None
+    old = os.path.join(base, 'InGameSaves', os.path.basename(launch_path))
+    if not (os.path.isfile(old + '.sav') and os.path.getsize(old + '.sav')):
+        return None
+    try:
+        kodi.ensure_dir(os.path.dirname(new))
+        # SRAM last: once it is in place nothing is carried again
+        for ext, dest in (('.rtc', os.path.splitext(new)[0] + '.rtc'), ('.sav', new)):
+            if os.path.isfile(old + ext):
+                shutil.copy2(old + ext, dest + '.part')
+                os.replace(dest + '.part', dest)
+                os.replace(old + ext, old + ext + '.carried')   # a later loss is RomM's to restore
+    except OSError as e:
+        kodi.log('saves: carrying {} failed: {}'.format(old, e))
+        return None
+    kodi.log('saves: carried {}.sav to {}'.format(old, new))
+    return new
 
 
 def core_dir(core_id):
@@ -225,6 +256,7 @@ def sync_rom(client, rom, device_id, direction, progress=None, *, launch_path=No
         kodi.debug('saves: rom {} is not cached, nothing to sync'.format(rid))
         return 0, 0
     title = rom.get('name') or rom.get('fs_name') or str(rid)
+    carry_rc1_save(launch_path)
     if progress:
         progress('{}: {}'.format(kodi.L(30720), title))
     core_ids = cores.candidates(cores.rom_platform(rom), installed)
