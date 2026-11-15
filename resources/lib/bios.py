@@ -3,12 +3,14 @@
 import os
 import shutil
 
+import xbmcaddon
 import xbmcvfs
 
 from . import cache, kodi
 
 
 BIOS_TABLE = kodi.data_file('core_bios.json')
+SHARED_DEFAULT = 'special://profile/addon_data/game.libretro/resources/system/'
 _table = None
 
 
@@ -30,9 +32,24 @@ def target_name(core_id, file_name):
     return os.path.join(subdir, file_name)
 
 
+def shared_dir():
+    """game.libretro's shared system folder when its setting is on (game.libretro 22.9.3+)."""
+    try:
+        libretro = xbmcaddon.Addon('game.libretro')
+    except RuntimeError:                                 # not installed
+        return None
+    if libretro.getSetting('sharesystemdirectory') != 'true':
+        return None
+    path = xbmcvfs.translatePath(libretro.getSetting('sharedsystemdirectory') or SHARED_DEFAULT)
+    if '://' in path:                                    # network VFS: plain file I/O can't use it
+        kodi.log('shared system folder {} is not a local folder'.format(path))
+        return None
+    return path
+
+
 def system_dir(core_id):
-    # game.libretro uses <profile>/resources/system when the profile resources dir is non-empty
-    path = xbmcvfs.translatePath('special://profile/addon_data/{}/resources/system/'.format(core_id))
+    # shared folder for every core when on, else game.libretro's <profile>/resources/system
+    path = shared_dir() or xbmcvfs.translatePath('special://profile/addon_data/{}/resources/system/'.format(core_id))
     return kodi.ensure_dir(path)
 
 

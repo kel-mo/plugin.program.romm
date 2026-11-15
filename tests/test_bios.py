@@ -2,6 +2,7 @@ import os
 import unittest
 
 import support
+import xbmcaddon
 
 from resources.lib import bios
 from resources.lib.api import RommClient
@@ -43,6 +44,37 @@ class UnknownSize(unittest.TestCase):
         self.assertEqual(os.path.getsize(os.path.join(self.root, 'core.a', 'bios.bin')), 50)
         self.assertEqual(bios.mirror(client, {'id': 3, 'slug': 'nosize'}, ['core.a']), 0)
         self.assertEqual(len(self.server.hits), 1)                # staged copy reused
+
+
+
+class SharedFolder(unittest.TestCase):
+    def setUp(self):
+        self.shared = support.scratch('shared-system')
+        xbmcaddon.OTHERS['game.libretro'] = {'sharesystemdirectory': 'true', 'sharedsystemdirectory': self.shared}
+
+    def tearDown(self):
+        xbmcaddon.OTHERS.pop('game.libretro', None)
+
+    def test_off_or_missing(self):
+        xbmcaddon.OTHERS['game.libretro']['sharesystemdirectory'] = 'false'
+        self.assertIsNone(bios.shared_dir())
+        xbmcaddon.OTHERS.pop('game.libretro')
+        self.assertIsNone(bios.shared_dir())
+
+    def test_every_core_gets_the_shared_folder(self):
+        self.assertEqual(bios.system_dir('game.libretro.flycast'), self.shared)
+        self.assertEqual(bios.system_dir('game.libretro.beetle-psx'), self.shared)
+
+    def test_mirror_keeps_each_cores_layout(self):
+        server = support.Server()
+        self.addCleanup(server.close)
+        server.reply = support.ok(b'N' * 20)
+        client = Client(server, [{'id': 1, 'file_name': 'naomi.zip', 'file_size_bytes': 20}])
+        cores = ['game.libretro.flycast', 'game.libretro.fbneo']
+        self.assertEqual(bios.mirror(client, {'id': 4, 'slug': 'shared'}, cores), 2)
+        self.assertTrue(os.path.isfile(os.path.join(self.shared, 'dc', 'naomi.zip')))
+        self.assertTrue(os.path.isfile(os.path.join(self.shared, 'fbneo', 'naomi.zip')))
+        self.assertEqual(bios.mirror(client, {'id': 4, 'slug': 'shared'}, cores), 0)
 
 
 if __name__ == '__main__':

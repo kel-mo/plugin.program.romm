@@ -10,13 +10,17 @@ SETTINGS.setdefault('sort_by', 'name')
 STRINGS = {}
 _P = os.path.join(ROOT, 'resources', 'language', 'resource.language.en_gb', 'strings.po')
 for i, t in re.findall(r'msgctxt "#(\d+)"\nmsgid "((?:[^"\\]|\\.)*)"', open(_P).read()): STRINGS[int(i)] = t
+OTHERS = {}                                  # settings of other installed add-ons, by id
 class Addon:
-    def __init__(self, id=None): pass
+    def __init__(self, id=None):
+        if id not in (None, 'plugin.program.romm') and id not in OTHERS:
+            raise RuntimeError('Unknown addon id {}'.format(id))
+        self.settings = OTHERS.get(id, SETTINGS)
     def getAddonInfo(self, k): return {'id': 'plugin.program.romm', 'name': 'RomM', 'version': '0.2.0',
         'path': ROOT, 'profile': PROFILE}[k]
     def getLocalizedString(self, i): return STRINGS.get(i, '#%d' % i)
-    def getSetting(self, k): return SETTINGS.get(k, '')
-    def getSettingBool(self, k): return SETTINGS.get(k, 'false') == 'true'
-    def getSettingInt(self, k): return int(SETTINGS.get(k) or 0)
-    def setSetting(self, k, v): SETTINGS[k] = v
+    def getSetting(self, k): return self.settings.get(k, '')
+    def getSettingBool(self, k): return self.settings.get(k, 'false') == 'true'
+    def getSettingInt(self, k): return int(self.settings.get(k) or 0)
+    def setSetting(self, k, v): self.settings[k] = v
     def openSettings(self): pass
