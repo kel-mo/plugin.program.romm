@@ -64,6 +64,10 @@
     "ext": "srm",
     "mode": "kodi"
   },
+  "game.libretro.bk": {
+    "ext": "srm",
+    "mode": "kodi"
+  },
   "game.libretro.blastem": {
     "ext": "srm",
     "mode": "kodi"
@@ -87,6 +91,9 @@
   "game.libretro.cap32": {
     "mode": "core",
     "multi": true
+  },
+  "game.libretro.crocods": {
+    "mode": "none"
   },
   "game.libretro.dolphin": {
     "mode": "core",
@@ -115,10 +122,20 @@
   "game.libretro.fmsx": {
     "mode": "none"
   },
+  "game.libretro.freechaf": {
+    "mode": "none"
+  },
+  "game.libretro.freeintv": {
+    "mode": "none"
+  },
   "game.libretro.fuse": {
     "mode": "none"
   },
   "game.libretro.gambatte": {
+    "ext": "srm",
+    "mode": "kodi"
+  },
+  "game.libretro.gearcoleco": {
     "ext": "srm",
     "mode": "kodi"
   },
@@ -169,6 +186,10 @@
     "ext": "srm",
     "mode": "kodi"
   },
+  "game.libretro.neocd": {
+    "ext": "srm",
+    "mode": "kodi"
+  },
   "game.libretro.nestopia": {
     "ext": "srm",
     "mode": "kodi"
@@ -208,11 +229,24 @@
   "game.libretro.prosystem": {
     "mode": "none"
   },
+  "game.libretro.px68k": {
+    "mode": "core",
+    "multi": true
+  },
+  "game.libretro.quasi88": {
+    "ext": "srm",
+    "mode": "core",
+    "multi": true
+  },
   "game.libretro.quicknes": {
     "ext": "srm",
     "mode": "kodi"
   },
   "game.libretro.rpcs3": {
+    "mode": "core",
+    "multi": true
+  },
+  "game.libretro.same_cdi": {
     "mode": "core",
     "multi": true
   },

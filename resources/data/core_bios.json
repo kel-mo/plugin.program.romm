@@ -157,6 +157,23 @@
     "optional": [],
     "required": []
   },
+  "game.libretro.bk": {
+    "_source": "libretro/bk-emulator@fe64da4:libretro.c (the add-on ships all but TERAK.ROM)",
+    "optional": [
+      "BASIC10.ROM",
+      "DISK_327.ROM",
+      "B11M_BOS.ROM",
+      "B11M_EXT.ROM",
+      "BAS11M_0.ROM",
+      "BAS11M_1.ROM",
+      "TERAK.ROM"
+    ],
+    "required": [
+      "MONIT10.ROM",
+      "FOCAL10.ROM"
+    ],
+    "subdir": "bk/"
+  },
   "game.libretro.blastem": {
     "_source": "grout:blastem_libretro",
     "optional": [
@@ -259,6 +276,11 @@
     "optional": [],
     "required": []
   },
+  "game.libretro.crocods": {
+    "_source": "libretro/libretro-crocods@a9c63b2:libretro.c (ROMs built in)",
+    "optional": [],
+    "required": []
+  },
   "game.libretro.dolphin": {
     "_source": "grout:dolphin_libretro",
     "optional": [],
@@ -350,6 +372,23 @@
       "MSX2PEXT.ROM"
     ]
   },
+  "game.libretro.freechaf": {
+    "_source": "kodi-game/FreeChaF@cb499cd:src/libretro.c",
+    "optional": [
+      "sl31253.bin",
+      "sl31254.bin",
+      "sl90025.bin"
+    ],
+    "required": []
+  },
+  "game.libretro.freeintv": {
+    "_source": "libretro/FreeIntv@428915b:src/libretro.c",
+    "optional": [],
+    "required": [
+      "exec.bin",
+      "grom.bin"
+    ]
+  },
   "game.libretro.fuse": {
     "_source": "grout:fuse_libretro",
     "optional": [
@@ -372,6 +411,15 @@
       "gbc_bios.bin"
     ],
     "required": []
+  },
+  "game.libretro.gearcoleco": {
+    "_source": "drhelius/Gearcoleco@fd6c7cc:platforms/libretro/libretro.cpp (the add-on ships colecovision.rom)",
+    "optional": [
+      "coleco.rom"
+    ],
+    "required": [
+      "colecovision.rom"
+    ]
   },
   "game.libretro.gearsystem": {
     "_source": "docs.libretro.com",
@@ -496,6 +544,23 @@
     "required": [],
     "subdir": "Mupen64plus/"
   },
+  "game.libretro.neocd": {
+    "_source": "libretro/neocd_libretro@9e9ad18:src/libretro_bios.cpp (any one, found by content)",
+    "optional": [],
+    "required": [
+      "neocd_f.rom",
+      "neocd_sf.rom",
+      "neocd_t.rom",
+      "neocd_st.rom",
+      "neocd_z.rom",
+      "neocd_sz.rom",
+      "front-sp1.bin",
+      "top-sp1.bin",
+      "neocd.bin",
+      "uni-bioscd.rom"
+    ],
+    "subdir": "neocd/"
+  },
   "game.libretro.nestopia": {
     "_source": "grout:nestopia_libretro",
     "optional": [
@@ -582,6 +647,49 @@
     ],
     "required": []
   },
+  "game.libretro.px68k": {
+    "_source": "libretro/px68k-libretro@45dfd40:libretro.c",
+    "optional": [
+      "iplrom30.dat",
+      "iplromco.dat",
+      "iplromxv.dat",
+      "cgrom.tmp"
+    ],
+    "required": [
+      "iplrom.dat",
+      "cgrom.dat"
+    ],
+    "subdir": "keropi/"
+  },
+  "game.libretro.quasi88": {
+    "_source": "libretro/quasi88-libretro@ac1e874:src/LIBRETRO/libretro.c",
+    "optional": [
+      "N88.ROM",
+      "N88EXT0.ROM",
+      "N88EXT1.ROM",
+      "N88EXT2.ROM",
+      "N88EXT3.ROM",
+      "N88_0.ROM",
+      "N88_1.ROM",
+      "N88_2.ROM",
+      "N88_3.ROM",
+      "N88N.ROM",
+      "N80.ROM",
+      "N88SUB.ROM",
+      "DISK.ROM",
+      "N88KNJ1.ROM",
+      "KANJI1.ROM",
+      "N88KNJ2.ROM",
+      "KANJI2.ROM",
+      "N88JISHO.ROM",
+      "JISYO.ROM",
+      "FONT.ROM",
+      "FONT2.ROM",
+      "FONT3.ROM"
+    ],
+    "required": [],
+    "subdir": "quasi88/"
+  },
   "game.libretro.quicknes": {
     "_source": "docs.libretro.com (no BIOS section)",
     "optional": [],
@@ -592,6 +700,15 @@
     "optional": [],
     "required": [
       "PS3UPDAT.PUP"
+    ]
+  },
+  "game.libretro.same_cdi": {
+    "_source": "libretro/same_cdi@9a589f6:src/osd/libretro/libretro-internal/retro_init.cpp",
+    "optional": [
+      "same_cdi/hash/cdi.xml"
+    ],
+    "required": [
+      "same_cdi/bios/cdimono1.zip"
     ]
   },
   "game.libretro.sameboy": {

@@ -28,12 +28,14 @@
     "acpc": {
       "name": "Amstrad CPC",
       "cores": [
-        "game.libretro.cap32"
+        "game.libretro.cap32",
+        "game.libretro.crocods"
       ],
       "extensions": [
         "cdt",
         "cpr",
         "dsk",
+        "kcr",
         "m3u",
         "sna",
         "tap",
@@ -271,6 +273,18 @@
       ],
       "keep_archives": true
     },
+    "bk": {
+      "name": "Elektronika BK",
+      "cores": [
+        "game.libretro.bk"
+      ],
+      "extensions": [
+        "bin",
+        "bkd",
+        "dsk",
+        "img"
+      ]
+    },
     "c-plus-4": {
       "name": "Commodore Plus/4",
       "cores": [
@@ -394,11 +408,14 @@
     "colecovision": {
       "name": "ColecoVision",
       "cores": [
+        "game.libretro.gearcoleco",
         "game.libretro.bluemsx"
       ],
       "extensions": [
+        "bin",
         "cas",
         "col",
+        "cv",
         "dsk",
         "m3u",
         "mx1",
@@ -530,6 +547,17 @@
         "zip"
       ],
       "keep_archives": true
+    },
+    "fairchild-channel-f": {
+      "name": "Fairchild Channel F",
+      "cores": [
+        "game.libretro.freechaf"
+      ],
+      "extensions": [
+        "bin",
+        "chf",
+        "rom"
+      ]
     },
     "famicom": {
       "name": "Famicom",
@@ -717,6 +745,17 @@
         "wav"
       ]
     },
+    "intellivision": {
+      "name": "Intellivision",
+      "cores": [
+        "game.libretro.freeintv"
+      ],
+      "extensions": [
+        "bin",
+        "int",
+        "rom"
+      ]
+    },
     "jaguar": {
       "name": "Atari Jaguar",
       "cores": [
@@ -882,6 +921,16 @@
         "nds"
       ]
     },
+    "neo-geo-cd": {
+      "name": "Neo Geo CD",
+      "cores": [
+        "game.libretro.neocd"
+      ],
+      "extensions": [
+        "chd",
+        "cue"
+      ]
+    },
     "neo-geo-pocket": {
       "name": "Neo Geo Pocket",
       "cores": [
@@ -986,6 +1035,16 @@
         "bin"
       ]
     },
+    "pc-8800-series": {
+      "name": "NEC PC-8800 Series",
+      "cores": [
+        "game.libretro.quasi88"
+      ],
+      "extensions": [
+        "d88",
+        "m3u"
+      ]
+    },
     "pc-fx": {
       "name": "NEC PC-FX",
       "cores": [
@@ -996,6 +1055,17 @@
         "chd",
         "cue",
         "toc"
+      ]
+    },
+    "philips-cd-i": {
+      "name": "Philips CD-i",
+      "cores": [
+        "game.libretro.same_cdi"
+      ],
+      "extensions": [
+        "chd",
+        "cue",
+        "iso"
       ]
     },
     "pokemon-mini": {
@@ -1247,6 +1317,25 @@
         "vgm",
         "vgz",
         "wav"
+      ]
+    },
+    "sharp-x68000": {
+      "name": "Sharp X68000",
+      "cores": [
+        "game.libretro.px68k"
+      ],
+      "extensions": [
+        "2hd",
+        "88d",
+        "cmd",
+        "d88",
+        "dim",
+        "dup",
+        "hdf",
+        "hdm",
+        "img",
+        "m3u",
+        "xdf"
       ]
     },
     "sms": {
@@ -1539,7 +1628,10 @@
     "atarijaguar": "jaguar",
     "atarist": "atari-st",
     "c20": "vic-20",
+    "cdi": "philips-cd-i",
+    "cdimono1": "philips-cd-i",
     "cdtv": "commodore-cdtv",
+    "channelf": "fairchild-channel-f",
     "coleco": "colecovision",
     "cplus4": "c-plus-4",
     "cps": "arcade",
@@ -1565,6 +1657,7 @@
     "msx2+": "msx2plus",
     "naomigd": "naomi",
     "neogeo": "neogeoaes",
+    "neogeocd": "neo-geo-cd",
     "ngp": "neo-geo-pocket",
     "ngpc": "neo-geo-pocket-color",
     "nintendo-64": "n64",
@@ -1573,6 +1666,7 @@
     "o2em": "odyssey-2",
     "odyssey2": "odyssey-2",
     "pc-dos": "dos",
+    "pc88": "pc-8800-series",
     "pce": "tg16",
     "pcengine": "tg16",
     "pcfx": "pc-fx",
@@ -1610,11 +1704,11 @@
     "virtual-boy": "virtualboy",
     "wswan": "wonderswan",
     "wswanc": "wonderswan-color",
+    "x68000": "sharp-x68000",
     "zxspectrum": "zxs"
   },
   "_unmapped_cores": [
     "game.libretro.2048",
-    "game.libretro.bk",
     "game.libretro.bnes",
     "game.libretro.bsnes-hd",
     "game.libretro.cannonball",
@@ -1627,5 +1721,5 @@
     "game.libretro.scummvm",
     "game.libretro.tyrquake"
   ],
-  "_notes": "Sources: Kodi core ids/extensions from each game.libretro.* addon.xml in the tv.kodi.Kodi flatpak build and the LibreELEC add-on repository (ARMv8/aarch64 and Generic/x86_64); cores are offered only when Kodi reports them installed or installable, so a core missing on one build is harmless; slugs validated against RomM backend/utils/platform_slugs.py (UniversalPlatformSlug); aliases from RomM alembic 0046_migrate_platform_slugs.py OLD_SLUGS_TO_NEW_MAP, backend/utils/platform_aliases.py PLATFORM_FS_ALIASES (Batocera/RetroBat/ES-DE folder names), Grout bios/data/platform_cores.json fs_slugs and common IGDB-era slugs. Core preference was cross-checked against Grout platform_cores.json and RomM frontend _EJS_CORES_MAP. Ordering is best-first for a TV box: accuracy and compatibility over speed (beetle-psx-hw > beetle-psx > swanstation > pcsx-rearmed; beetle-saturn > yabasanshiro > yabause; mesen-s > supafaust > beetle-bsnes as no snes9x core exists in Kodi; mesen > nestopia > fceumm > quicknes; mgba > vbam > beetle-gba; gambatte > sameboy > mgba for GB/GBC), except lynx where handy is first because it boots without lynxboot.img, and dos where dosbox-pure is first for zip/gamepad support. Sega systems prefer genplus > picodrive > blastem (BlastEm's 32X/Mega-CD support is incomplete; genplus has no 32X). Arcade platforms map to fbneo only, which needs FBNeo romsets. RomM files naomi, naomi2 and atomiswave folders as arcade, so those keys match the platform's folder name (fs_slug); they list Flycast's arcade extensions and keep their sets whole. dc lists Flycast's extensions without zip, 7z, bin, dat and lst, which Flycast loads only as Naomi/Atomiswave sets, so a zipped disc is unpacked. Otherwise extensions is the lowercase union of the listed cores' addon.xml extensions with the '/' directory marker dropped."
+  "_notes": "Sources: Kodi core ids/extensions from each game.libretro.* addon.xml in the tv.kodi.Kodi flatpak build and the LibreELEC add-on repository (ARMv8/aarch64 and Generic/x86_64); cores are offered only when Kodi reports them installed or installable, so a core missing on one build is harmless; slugs validated against RomM backend/utils/platform_slugs.py (UniversalPlatformSlug); aliases from RomM alembic 0046_migrate_platform_slugs.py OLD_SLUGS_TO_NEW_MAP, backend/utils/platform_aliases.py PLATFORM_FS_ALIASES (Batocera/RetroBat/ES-DE folder names), Grout bios/data/platform_cores.json fs_slugs and common IGDB-era slugs. Core preference was cross-checked against Grout platform_cores.json and RomM frontend _EJS_CORES_MAP. Ordering is best-first for a TV box: accuracy and compatibility over speed (beetle-psx-hw > beetle-psx > swanstation > pcsx-rearmed; beetle-saturn > yabasanshiro > yabause; mesen-s > supafaust > beetle-bsnes as no snes9x core exists in Kodi; mesen > nestopia > fceumm > quicknes; mgba > vbam > beetle-gba; gambatte > sameboy > mgba for GB/GBC; gearcoleco > bluemsx, which lists no cv or bin; cap32 > crocods), except lynx where handy is first because it boots without lynxboot.img, and dos where dosbox-pure is first for zip/gamepad support. Sega systems prefer genplus > picodrive > blastem (BlastEm's 32X/Mega-CD support is incomplete; genplus has no 32X). Arcade platforms map to fbneo only, which needs FBNeo romsets. RomM files naomi, naomi2 and atomiswave folders as arcade, so those keys match the platform's folder name (fs_slug); they list Flycast's arcade extensions and keep their sets whole. dc lists Flycast's extensions without zip, 7z, bin, dat and lst, which Flycast loads only as Naomi/Atomiswave sets, so a zipped disc is unpacked. Otherwise extensions is the lowercase union of the listed cores' addon.xml extensions with the '/' directory marker dropped."
 }
