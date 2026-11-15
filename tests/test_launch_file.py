@@ -37,6 +37,16 @@ class LaunchFile(unittest.TestCase):
         files = self.files('Game.m3u', 'Game.cue', 'Game.bin')
         self.assertEqual(os.path.basename(cache.pick_launch_file(files, {'bin', 'cue'})), 'Game.cue')
 
+    def test_naomi_gdrom_set_launches_its_zip(self):
+        files = self.files('ikaruga/ikaruga.zip', 'ikaruga/ikaruga/gdl-0010.chd')
+        path = cache.pick_launch_file(files, {'7z', 'bin', 'dat', 'lst', 'zip'})
+        self.assertEqual(os.path.basename(path), 'ikaruga.zip')
+
+    def test_naomi_lst_set_launches_its_lst(self):
+        files = self.files('game/game.lst', 'game/ic1.bin', 'game/ic2.bin')
+        path = cache.pick_launch_file(files, {'7z', 'bin', 'dat', 'lst', 'zip'})
+        self.assertEqual(os.path.basename(path), 'game.lst')
+
 
 if __name__ == '__main__':
     unittest.main()

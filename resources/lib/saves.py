@@ -68,7 +68,7 @@ def _ts(text):
 def launch_file(rom):
     marker = cache.marker(rom['id']) or {}
     files = marker.get('files') or []
-    return cache.pick_launch_file(files, cores.extensions(rom.get('platform_slug'))) if files else None
+    return cache.pick_launch_file(files, cores.extensions(cores.rom_platform(rom))) if files else None
 
 
 def local_files(launch_path, core_ids):
@@ -200,7 +200,7 @@ def _server_wins(op, local_path):
 def sync_rom(client, rom, device_id, direction, progress=None, *, launch_path=None, installed=None):
     """Negotiate and apply save operations for one ROM.
 
-    rom: DetailedRomSchema dict (needs id, fs_name, platform_slug).
+    rom: DetailedRomSchema dict (needs id, fs_name, platform_slug, platform_fs_slug).
     direction: 'pull' before launch (apply downloads only) or 'push' after playback
     (uploads, downloads and conflicts).
     Returns (uploaded, downloaded) counts. Raises ApiError on server failure.
@@ -213,7 +213,7 @@ def sync_rom(client, rom, device_id, direction, progress=None, *, launch_path=No
     title = rom.get('name') or rom.get('fs_name') or str(rid)
     if progress:
         progress('{}: {}'.format(kodi.L(30720), title))
-    core_ids = cores.candidates(rom.get('platform_slug'), installed)
+    core_ids = cores.candidates(cores.rom_platform(rom), installed)
     found = local_files(launch_path, core_ids)
     usable = [(p, n) for p, n in found if os.path.getsize(p)]
     local = max(usable, key=lambda f: os.path.getmtime(f[0])) if usable else None
@@ -283,7 +283,7 @@ def sync_all(client, device_id, progress=None):
     for rid in sorted(cache.cached_ids()):
         marker = cache.marker(rid) or {}
         rom = {'id': rid, 'name': marker.get('name'), 'fs_name': marker.get('fs_name'),
-               'platform_slug': marker.get('platform_slug')}
+               'platform_slug': marker.get('platform_slug'), 'platform_fs_slug': marker.get('platform_fs_slug')}
         try:
             up, down = sync_rom(client, rom, device_id, 'push', progress, installed=installed)
         except AuthError:

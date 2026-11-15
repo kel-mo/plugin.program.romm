@@ -78,7 +78,7 @@ def fill_game_tag(li, rom, platform_name=None, game_client=None):
 
 def prepare(rom, client, progress, want_play=True):
     """Download, extract, mirror BIOS. Returns (launch_path, game_client or None)."""
-    slug = rom.get('platform_slug')
+    slug = cores.rom_platform(rom)
     installed = cores.installed_clients()
     candidates = cores.candidates(slug, installed)
     if want_play and not candidates:
@@ -122,7 +122,7 @@ def resolve(handle, rom_id):
     progress = None
     try:
         rom = client.rom(rom_id)
-        slug = rom.get('platform_slug')
+        slug = cores.rom_platform(rom)
         # before Progress: Kodi's install job closes the progress dialog
         if not cores.candidates(slug) and not cores.offer_install(slug, rom.get('platform_display_name') or slug):
             xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())

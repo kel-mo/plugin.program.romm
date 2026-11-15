@@ -122,7 +122,8 @@ def ensure_rom(rom, client, progress=None):
 
     kodi.write_json(marker_path(rid), {
         'rom_id': rid, 'fs_name': rom.get('fs_name'), 'name': rom.get('name'),
-        'platform_slug': rom.get('platform_slug'), 'files': local, 'downloaded': int(time.time())})
+        'platform_slug': rom.get('platform_slug'), 'platform_fs_slug': rom.get('platform_fs_slug'),
+        'files': local, 'downloaded': int(time.time())})
     return directory, local
 
 

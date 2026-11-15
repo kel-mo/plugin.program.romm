@@ -10,7 +10,7 @@ USER_FILE = kodi.profile_file('platform_cores_user.json')
 
 # preferred launch file types, best first
 LAUNCH_PRIORITY = ['m3u', 'cue', 'chd', 'gdi', 'pbp', 'ccd', 'toc', 'rvz', 'wbfs', 'gcz', 'ciso', 'iso',
-                   'img', 'bin', 'mdf', 'cdi', 'nrg', 'exe', 'elf', 'dol', 'wad', 'nds', 'gba', 'gbc', 'gb',
+                   'img', 'lst', 'bin', 'mdf', 'cdi', 'nrg', 'exe', 'elf', 'dol', 'wad', 'nds', 'gba', 'gbc', 'gb',
                    'sfc', 'smc', 'nes', 'fds', 'z64', 'n64', 'v64', 'md', 'gen', 'smd', 'sms', 'gg', 'pce',
                    'sgx', 'ws', 'wsc', 'ngp', 'ngc', 'vb', 'lnx', 'a26', 'a52', 'a78', 'j64', 'jag', 'rom',
                    'col', 'int', 'vec', 'o2', 'dsk', 'adf', 'st', 'msa', 'd64', 't64', 'tap', 'prg', 'zip',
@@ -33,6 +33,16 @@ def canonical_slug(slug):
     return table()['aliases'].get(slug, slug)
 
 
+def platform_key(slug, fs_slug=None):
+    """Table key for a RomM platform: its folder when the table knows it (RomM files naomi as arcade)."""
+    fs = canonical_slug(fs_slug)
+    return fs if fs in table()['platforms'] else slug
+
+
+def rom_platform(rom):
+    return platform_key(rom.get('platform_slug'), rom.get('platform_fs_slug'))
+
+
 def platform_entry(slug):
     return table()['platforms'].get(canonical_slug(slug))
 
@@ -50,7 +60,7 @@ def extensions(slug):
 
 
 def keeps_archives(slug):
-    """True when the platform's cores mount disc images from inside their archives (DOSBox Pure)."""
+    """True when the platform's cores load their archives whole (DOSBox Pure, Flycast's arcade sets)."""
     entry = platform_entry(slug)
     return bool(entry and entry.get('keep_archives'))
 

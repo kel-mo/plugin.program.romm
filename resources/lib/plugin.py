@@ -83,7 +83,7 @@ def platforms(client):
     for p in items:
         if not p.get('rom_count'):
             continue
-        slug = p.get('slug') or p.get('fs_slug')
+        slug = cores.platform_key(p.get('slug') or p.get('fs_slug'), p.get('fs_slug'))
         supported = cores.is_supported(slug, installed)
         installable = cores.installable(slug, available, choices)
         if hide and not supported and not installable:
@@ -152,7 +152,7 @@ def rom_item(client, rom, installed, choices, cached_ids, favourite_ids=None, so
     li.setProperty('romm.rom_id', str(rom['id']))
     if rom.get('regions'):
         li.setProperty('romm.regions', ', '.join(rom['regions']))
-    slug = rom.get('platform_slug')
+    slug = cores.rom_platform(rom)
     context = [(kodi.L(30012), run_plugin('details', rom_id=rom['id']))]
     if shots:
         context.append((kodi.L(30034), 'SlideShow({})'.format(url_for('screenshots', rom_id=rom['id']))))

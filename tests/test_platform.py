@@ -1,0 +1,29 @@
+import unittest
+
+import support
+
+from resources.lib import cores
+
+
+class PlatformKey(unittest.TestCase):
+    def test_naomi_folder_filed_as_arcade(self):
+        self.assertEqual(cores.platform_key('arcade', 'naomi'), 'naomi')
+        self.assertEqual(cores.mapped_cores(cores.platform_key('arcade', 'atomiswave')), ['game.libretro.flycast'])
+        self.assertTrue(cores.keeps_archives(cores.platform_key('arcade', 'naomi2')))
+        self.assertEqual(cores.platform_key('arcade', 'naomigd'), 'naomi')
+
+    def test_folder_alias(self):
+        self.assertEqual(cores.platform_key('dc', 'dreamcast'), 'dc')
+
+    def test_unknown_folder_keeps_the_slug(self):
+        self.assertEqual(cores.platform_key('arcade', 'my-arcade'), 'arcade')
+        self.assertEqual(cores.platform_key('psx', None), 'psx')
+
+    def test_rom(self):
+        rom = {'platform_slug': 'arcade', 'platform_fs_slug': 'naomi'}
+        self.assertEqual(cores.rom_platform(rom), 'naomi')
+        self.assertEqual(cores.rom_platform({'platform_slug': 'psx'}), 'psx')
+
+
+if __name__ == '__main__':
+    unittest.main()
