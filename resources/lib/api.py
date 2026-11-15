@@ -268,7 +268,8 @@ class RommClient:
     # ------------------------------------------------------------ save sync
     def negotiate_sync(self, device_id, saves, rom_ids=None):
         """saves: [{rom_id, file_name, slot, emulator, content_hash, updated_at, file_size_bytes}]."""
-        body = {'device_id': device_id, 'saves': saves}
+        # a save this device no longer lists was lost, never deleted (RomM 5.4+, ignored before)
+        body = {'device_id': device_id, 'saves': saves, 'restore_unlisted': True}
         if rom_ids:
             body['rom_ids'] = [int(r) for r in rom_ids]
         return self.post('/api/sync/negotiate', body)

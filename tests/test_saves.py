@@ -4,6 +4,7 @@ import unittest
 import support
 
 from resources.lib import saves
+from resources.lib.api import RommClient
 
 
 class KodiSave(unittest.TestCase):
@@ -57,6 +58,16 @@ class KodiSave(unittest.TestCase):
         with open(dest, 'wb') as f:
             f.write(b's')
         self.assertEqual(saves.local_files(launch, ['game.libretro.beetle-psx']), [(dest, 'Game (USA).srm')])
+
+
+class Negotiate(unittest.TestCase):
+    def test_lost_saves_are_offered_back(self):
+        client = RommClient(base_url='http://127.0.0.1:9', token='t', timeout=1)
+        sent = []
+        client.post = lambda path, body=None, **kw: sent.append((path, body)) or {}
+        client.negotiate_sync('dev', [], [7])
+        self.assertEqual(sent[0][0], '/api/sync/negotiate')
+        self.assertIs(sent[0][1]['restore_unlisted'], True)
 
 
 if __name__ == '__main__':
