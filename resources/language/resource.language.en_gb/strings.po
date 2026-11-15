@@ -496,6 +496,22 @@ msgctxt "#30640"
 msgid "{0} can't open {1} files. Choose another emulator for this platform."
 msgstr ""
 
+msgctxt "#30641"
+msgid "This game keeps its progress inside its own files. Removing it deletes that progress. Remove it anyway?"
+msgstr ""
+
+msgctxt "#30642"
+msgid "Games that keep their progress inside their own files: {0}. Delete them too?"
+msgstr ""
+
+msgctxt "#30643"
+msgid "The download folder is over its limit because some games keep their progress in their own files. Remove the ones you're done with from the cache."
+msgstr ""
+
+msgctxt "#30644"
+msgid "Download folder cleared, except games that keep their progress in their own files"
+msgstr ""
+
 # Settings: sync 30700-30799
 
 msgctxt "#30700"

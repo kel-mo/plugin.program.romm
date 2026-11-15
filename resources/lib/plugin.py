@@ -343,10 +343,15 @@ def run(argv):
         return kodi.notify(kodi.L(30619))
     if action == 'clear_cache':
         if xbmcgui.Dialog().yesno(kodi.ADDON_NAME, kodi.L(30616)):
-            cache.clear()
-            kodi.notify(kodi.L(30617))
+            kept = cache.kept_ids()
+            if kept and xbmcgui.Dialog().yesno(kodi.ADDON_NAME, kodi.L(30642, len(kept))):
+                kept = set()
+            cache.clear(keep=kept)
+            kodi.notify(kodi.L(30644 if kept else 30617))
         return
     if action == 'remove_cache':
+        if cache.is_kept(params['rom_id']) and not xbmcgui.Dialog().yesno(kodi.ADDON_NAME, kodi.L(30641)):
+            return
         cache.remove(params['rom_id'])
         kodi.notify(kodi.L(30618))
         return xbmc.executebuiltin('Container.Refresh')

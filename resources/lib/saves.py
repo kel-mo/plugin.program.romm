@@ -45,6 +45,11 @@ def launched_first(rom_id, core_ids):
     return [pinned] + [c for c in core_ids if c != pinned] if pinned in core_ids else list(core_ids)
 
 
+def writes_content(core_ids):
+    """True when one of these cores keeps progress inside the game files themselves."""
+    return any((core_entry(c) or {}).get('writes_content') for c in core_ids)
+
+
 def kodi_save(launch_path):
     """Kodi's in-game save for a game file, as CGameUtils::GetGameFolder names its folder."""
     parts = [p for p in re.split(r'[/\\]', launch_path) if p]

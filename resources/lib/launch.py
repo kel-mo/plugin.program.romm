@@ -103,6 +103,12 @@ def pin_wanted(want_play, candidates, choice):
     return bool(want_play and candidates and (kodi.setting_bool('pin_core') or choice == candidates[0]))
 
 
+def remember(rom_id, launch_path, pinned, candidates):
+    """Note the file and core going to RetroPlayer, and whether that game's files will hold progress."""
+    cache.remember_launch(rom_id, launch_path, cache.keeps_progress(launch_path, [pinned] if pinned else candidates),
+                          pinned)
+
+
 def prepare(rom, client, progress, want_play=True):
     """Download, extract, mirror BIOS. Returns (launch_path, game_client or None)."""
     slug = cores.rom_platform(rom)
@@ -119,7 +125,7 @@ def prepare(rom, client, progress, want_play=True):
     if not launch_path:
         raise ApiError(kodi.L(30623))
     if want_play:
-        cache.remember_launch(rom['id'], launch_path, pinned)
+        remember(rom['id'], launch_path, pinned, candidates)
 
     if want_play and kodi.setting_bool('sync_saves'):
         _pull_saves(rom, client, progress, launch_path, installed)

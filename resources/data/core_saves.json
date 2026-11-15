@@ -1,5 +1,5 @@
 {
-  "_notes": "Keyed by Kodi core id. mode 'kodi': the core exposes RETRO_MEMORY_SAVE_RAM, so Kodi writes games/<rom file name>_<crc>/savedata.srm in the profile itself; 'core': the core writes <rom stem>.<ext> into addon_data/<core>/save/; 'none': the core keeps no in-game saves. multi: saves are folders or shared files, never synced. Derived from retro_get_memory_size() and save-path code of each core's libretro source; _unverified: the mode depends on a core option (memory card type) whose default was not checked.",
+  "_notes": "Keyed by Kodi core id. mode 'kodi': the core exposes RETRO_MEMORY_SAVE_RAM, so Kodi writes games/<rom file name>_<crc>/savedata.srm in the profile itself; 'core': the core writes <rom stem>.<ext> into addon_data/<core>/save/; 'none': the core keeps no in-game saves. multi: saves are folders or shared files, never synced. Derived from retro_get_memory_size() and save-path code of each core's libretro source; _unverified: the mode depends on a core option (memory card type) whose default was not checked. writes_content: with default options the core writes progress into the game files it loaded (disk images, a mounted DOS folder), unless they came as a zip or 7z, so the cache keeps those games out of eviction (hatari, uae, vice, dosbox, dosbox-pure, atari800 and px68k from their sources; uae2021 and uae4arm assumed like uae).",
   "game.libretro.2048": {
     "ext": "srm",
     "mode": "kodi"
@@ -11,7 +11,8 @@
     "mode": "none"
   },
   "game.libretro.atari800": {
-    "mode": "none"
+    "mode": "none",
+    "writes_content": true
   },
   "game.libretro.beetle-bsnes": {
     "ext": "srm",
@@ -101,11 +102,13 @@
   },
   "game.libretro.dosbox": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.dosbox-pure": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.fbneo": {
     "mode": "core",
@@ -157,7 +160,8 @@
   },
   "game.libretro.hatari": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.lrps2": {
     "mode": "core",
@@ -231,7 +235,8 @@
   },
   "game.libretro.px68k": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.quasi88": {
     "ext": "srm",
@@ -285,15 +290,18 @@
   },
   "game.libretro.uae": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.uae2021": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.uae4arm": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.vbam": {
     "ext": "srm",
@@ -304,19 +312,23 @@
   },
   "game.libretro.vice_x128": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.vice_x64": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.vice_xplus4": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.vice_xvic": {
     "mode": "core",
-    "multi": true
+    "multi": true,
+    "writes_content": true
   },
   "game.libretro.virtualjaguar": {
     "ext": "srm",

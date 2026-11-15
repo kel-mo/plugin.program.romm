@@ -50,13 +50,38 @@ def marker_path(rom_id):
     return os.path.join(rom_dir(rom_id), MARKER)
 
 
-def remember_launch(rom_id, path, core=None):
-    """The file and core handed to RetroPlayer, so a later save sync looks for the same ones."""
+def remember_launch(rom_id, path, keep=False, core=None):
+    """The file and core handed to RetroPlayer, so a later save sync looks for the same ones.
+    keep: the core writes progress into the game files, so eviction must leave them."""
     m = marker(rom_id)
-    if m and (m.get('launch') != path or m.get('core') != core):
+    if m and (m.get('launch') != path or m.get('core') != core or (keep and not m.get('keep'))):
         m['launch'] = path
         m['core'] = core
+        m['keep'] = bool(keep or m.get('keep'))
         kodi.write_json(marker_path(rom_id), m)
+
+
+def keeps_progress(path, core_ids):
+    """True when this file can hold progress: a core that writes into its game files, and not an
+    archive or CD image, which those cores never write to."""
+    from . import saves
+    ext = _ext(path)
+    return ext not in ARCHIVE_EXTS and (ext == 'm3u' or ext not in DISC_EXTS) and saves.writes_content(core_ids)
+
+
+def is_kept(rom_id):
+    """True when the game's own files may hold progress, so it is never removed unasked."""
+    m = marker(rom_id) or {}
+    if 'launch' in m:
+        return bool(m.get('keep'))
+    # not launched by this version: judge by the platform's cores, as a launch would
+    from . import cores
+    mapped = cores.mapped_cores(cores.platform_key(m.get('platform_slug'), m.get('platform_fs_slug')))
+    return any(keeps_progress(f, mapped) for f in m.get('files') or [])
+
+
+def kept_ids():
+    return set(rid for _mtime, rid in entries() if is_kept(rid))
 
 
 def is_cached(rom_id):
@@ -109,6 +134,7 @@ def ensure_rom(rom, client, progress=None):
         return directory, marker['files']
 
     kodi.ensure_dir(directory)
+    kept = is_kept(rid)                                 # its files may hold progress: fetch only what's missing
     files = _game_files(rom)
     local = []
     if rom.get('has_multiple_files') and files:
@@ -116,7 +142,7 @@ def ensure_rom(rom, client, progress=None):
         total = len(files)
         for i, f in enumerate(files, 1):
             dest = safe_join(subdir, _relative_name(rom, f).replace('/', os.sep))
-            if not (os.path.exists(dest) and os.path.getsize(dest) == (f.get('file_size_bytes') or -1)):
+            if not (os.path.exists(dest) and (kept or os.path.getsize(dest) == (f.get('file_size_bytes') or -1))):
                 client.download(client.rom_file_url(f), dest, f.get('file_size_bytes'),
                                 progress and (lambda d, t, i=i, n=f['file_name']: progress(d, t, i, total, n)))
             local.append(dest)
@@ -124,15 +150,17 @@ def ensure_rom(rom, client, progress=None):
         name = rom.get('fs_name') or (files[0]['file_name'] if files else str(rid))
         dest = safe_join(directory, name)
         size = rom.get('fs_size_bytes')
-        if not (os.path.exists(dest) and size and os.path.getsize(dest) == size):
+        if not (os.path.exists(dest) and (kept or size and os.path.getsize(dest) == size)):
             url = client.rom_file_url(files[0]) if len(files) == 1 else client.rom_content_url(rom)
             client.download(url, dest, size, progress and (lambda d, t: progress(d, t, 1, 1, name)))
         local.append(dest)
 
-    kodi.write_json(marker_path(rid), {
-        'rom_id': rid, 'fs_name': rom.get('fs_name'), 'name': rom.get('name'),
-        'platform_slug': rom.get('platform_slug'), 'platform_fs_slug': rom.get('platform_fs_slug'),
-        'files': local, 'downloaded': int(time.time())})
+    new = {'rom_id': rid, 'fs_name': rom.get('fs_name'), 'name': rom.get('name'),
+           'platform_slug': rom.get('platform_slug'), 'platform_fs_slug': rom.get('platform_fs_slug'),
+           'files': local, 'downloaded': int(time.time())}
+    if kept:
+        new.update(keep=True, launch=(marker or {}).get('launch'), core=(marker or {}).get('core'))
+    kodi.write_json(marker_path(rid), new)
     return directory, local
 
 
@@ -313,18 +341,27 @@ def evict(keep_rom_id=None):
         return
     size = dir_size(root())
     limit = (size + shutil.disk_usage(root()).free) * pct // 100   # share of cache plus free space
+    held = False
     for _mtime, rid in entries():
         if size <= limit:
             break
         if rid == keep_rom_id:
             continue
+        if is_kept(rid):                                # its progress lives in its files
+            held = True
+            continue
         size -= dir_size(rom_dir(rid))
         kodi.log('evicting rom {} from cache'.format(rid))
         remove(rid)
+    if size > limit and held:
+        kodi.log('cache over its limit: games keeping progress in their files were not evicted')
+        kodi.notify(kodi.L(30643))
 
 
-def clear():
+def clear(keep=()):
     for name in os.listdir(root()):
+        if name.isdigit() and int(name) in keep:
+            continue
         path = os.path.join(root(), name)
         if os.path.isdir(path):
             shutil.rmtree(path, ignore_errors=True)
