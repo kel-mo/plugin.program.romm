@@ -233,10 +233,11 @@ def pick_launch_file(local_files, supported_exts=None):
     by_ext = {}
     for f in local_files:
         by_ext.setdefault(_ext(f), []).append(f)
-    if by_ext.get('m3u'):
+    playlists = not supported_exts or 'm3u' in supported_exts      # PSP, 3DO, PC-FX cores read none
+    if playlists and by_ext.get('m3u'):
         return sorted(by_ext['m3u'])[0]
     discs = by_ext.get('cue') or by_ext.get('chd') or by_ext.get('gdi') or by_ext.get('pbp') or []
-    if len(discs) > 1:
+    if playlists and len(discs) > 1:
         return write_m3u(discs)
     for ext in LAUNCH_PRIORITY:
         if by_ext.get(ext) and (not supported_exts or ext in supported_exts):
