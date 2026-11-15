@@ -76,6 +76,33 @@ def fill_game_tag(li, rom, platform_name=None, game_client=None):
     return tag
 
 
+def choose(files, candidates, exts, pin, choice=None):
+    """(core to pin or None, launch file). A pinned core must list the launch file's extension."""
+    if not (pin and candidates):
+        return None, cache.pick_launch_file(files, exts)
+    for core in candidates:
+        own = cores.core_extensions(core)
+        if own is None:                                 # list unknown: trust the platform's, as before
+            return core, cache.pick_launch_file(files, exts)
+        core_exts = own & exts if exts else own         # narrows the platform's, never widens
+        path = cache.pick_launch_file(files, core_exts) if core_exts else None
+        if path and _ext(path) in core_exts:
+            return core, path
+        if core == choice:                              # never swap the user's own pick for another
+            shown = _ext(path or cache.pick_launch_file(files, exts) or '')
+            raise ApiError(kodi.L(30640, cores.core_label(core), shown.upper() or '?'))
+    return None, cache.pick_launch_file(files, exts)
+
+
+def _ext(path):
+    return os.path.splitext(path)[1].lstrip('.').lower()
+
+
+def pin_wanted(want_play, candidates, choice):
+    # a user's explicit per-platform choice always pins
+    return bool(want_play and candidates and (kodi.setting_bool('pin_core') or choice == candidates[0]))
+
+
 def prepare(rom, client, progress, want_play=True):
     """Download, extract, mirror BIOS. Returns (launch_path, game_client or None)."""
     slug = cores.rom_platform(rom)
@@ -87,9 +114,12 @@ def prepare(rom, client, progress, want_play=True):
     _dir, files = cache.ensure_rom(rom, client, progress.files)
     exts = cores.extensions(slug)
     files = cache.extract_if_needed(files, exts, progress.files, cores.keeps_archives(slug))
-    launch_path = cache.pick_launch_file(files, exts)
+    choice = cores.user_choices().get(cores.canonical_slug(slug))
+    pinned, launch_path = choose(files, candidates, exts, pin_wanted(want_play, candidates, choice), choice)
     if not launch_path:
         raise ApiError(kodi.L(30623))
+    if want_play:
+        cache.remember_launch(rom['id'], launch_path, pinned)
 
     if want_play and kodi.setting_bool('sync_saves'):
         _pull_saves(rom, client, progress, launch_path, installed)
@@ -100,11 +130,6 @@ def prepare(rom, client, progress, want_play=True):
         except (ApiError, OSError, ValueError) as e:
             kodi.log('BIOS mirror failed: {}'.format(e))
     cache.evict(keep_rom_id=rom['id'])
-
-    pinned = candidates[0] if candidates and kodi.setting_bool('pin_core') else None
-    # a user's explicit per-platform choice always pins
-    if candidates and cores.user_choices().get(cores.canonical_slug(slug)) == candidates[0]:
-        pinned = candidates[0]
     return launch_path, pinned
 
 

@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 """Map RomM platform slugs to Kodi game.libretro.* add-ons."""
+import os
+import xml.etree.ElementTree as ET
+
 import xbmc
 import xbmcgui
 
@@ -17,6 +20,7 @@ LAUNCH_PRIORITY = ['m3u', 'cue', 'chd', 'gdi', 'pbp', 'ccd', 'toc', 'rvz', 'wbfs
                    '7z', 'conf', 'bat', 'com', 'pak']
 
 _table = None
+_core_exts = {}
 
 
 def table():
@@ -57,6 +61,23 @@ def extensions(slug):
     entry = platform_entry(slug)
     exts = entry.get('extensions') if entry else None
     return set(e.lower().lstrip('.') for e in exts) if exts else None
+
+
+def core_extensions(core_id):
+    """Extensions the installed core's addon.xml lists (what Kodi opens it for), or None if unknown."""
+    if core_id not in _core_exts:
+        exts = None
+        result = kodi.jsonrpc('Addons.GetAddonDetails', addonid=core_id, properties=['path']) or {}
+        try:
+            root = ET.parse(os.path.join((result.get('addon') or {})['path'], 'addon.xml')).getroot()
+            text = root.findtext("extension[@point='kodi.gameclient']/extensions") or ''
+            exts = set(e.strip().lower().lstrip('.') for e in text.split('|') if e.strip() not in ('', '/')) or None
+            if exts and '*' in exts:                     # Kodi: any file
+                exts = None
+        except (KeyError, TypeError, OSError, ET.ParseError):
+            pass
+        _core_exts[core_id] = exts
+    return _core_exts[core_id]
 
 
 def keeps_archives(slug):

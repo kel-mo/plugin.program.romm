@@ -39,6 +39,12 @@ def _crc32(data):
     return crc
 
 
+def launched_first(rom_id, core_ids):
+    """Candidates with the core the game was last pinned to first: its saves are where it reads them."""
+    pinned = (cache.marker(rom_id) or {}).get('core')
+    return [pinned] + [c for c in core_ids if c != pinned] if pinned in core_ids else list(core_ids)
+
+
 def kodi_save(launch_path):
     """Kodi's in-game save for a game file, as CGameUtils::GetGameFolder names its folder."""
     parts = [p for p in re.split(r'[/\\]', launch_path) if p]
@@ -112,6 +118,8 @@ def _ts(text):
 
 def launch_file(rom):
     marker = cache.marker(rom['id']) or {}
+    if marker.get('launch') and os.path.exists(marker['launch']):
+        return marker['launch']
     files = marker.get('files') or []
     return cache.pick_launch_file(files, cores.extensions(cores.rom_platform(rom))) if files else None
 
@@ -259,7 +267,7 @@ def sync_rom(client, rom, device_id, direction, progress=None, *, launch_path=No
     carry_rc1_save(launch_path)
     if progress:
         progress('{}: {}'.format(kodi.L(30720), title))
-    core_ids = cores.candidates(cores.rom_platform(rom), installed)
+    core_ids = launched_first(rid, cores.candidates(cores.rom_platform(rom), installed))
     found = local_files(launch_path, core_ids)
     usable = [(p, n) for p, n in found if os.path.getsize(p)]
     local = max(usable, key=lambda f: os.path.getmtime(f[0])) if usable else None

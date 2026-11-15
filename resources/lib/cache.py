@@ -50,6 +50,15 @@ def marker_path(rom_id):
     return os.path.join(rom_dir(rom_id), MARKER)
 
 
+def remember_launch(rom_id, path, core=None):
+    """The file and core handed to RetroPlayer, so a later save sync looks for the same ones."""
+    m = marker(rom_id)
+    if m and (m.get('launch') != path or m.get('core') != core):
+        m['launch'] = path
+        m['core'] = core
+        kodi.write_json(marker_path(rom_id), m)
+
+
 def is_cached(rom_id):
     return os.path.exists(marker_path(rom_id))
 

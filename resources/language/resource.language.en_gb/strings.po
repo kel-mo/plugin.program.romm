@@ -492,6 +492,10 @@ msgctxt "#30639"
 msgid "Couldn't unpack {0}. A .7z file needs the vfs.libarchive add-on."
 msgstr ""
 
+msgctxt "#30640"
+msgid "{0} can't open {1} files. Choose another emulator for this platform."
+msgstr ""
+
 # Settings: sync 30700-30799
 
 msgctxt "#30700"
