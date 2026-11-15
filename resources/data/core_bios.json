@@ -114,6 +114,18 @@
       "scph5502.bin"
     ]
   },
+  "game.libretro.beetle-psx-hw": {
+    "_source": "grout:mednafen_psx_hw_libretro",
+    "optional": [
+      "psxonpsp660.bin",
+      "ps1_rom.bin"
+    ],
+    "required": [
+      "scph5500.bin",
+      "scph5501.bin",
+      "scph5502.bin"
+    ]
+  },
   "game.libretro.beetle-saturn": {
     "_source": "grout:mednafen_saturn_libretro",
     "optional": [
@@ -303,6 +315,23 @@
       "gamegenie.nes"
     ],
     "required": []
+  },
+  "game.libretro.flycast": {
+    "_source": "flycast:core/hw/flashrom/nvmem.cpp, core/hw/naomi/naomi_roms.cpp",
+    "optional": [
+      "dc_boot.bin",
+      "dc_bios.bin",
+      "naomi.zip",
+      "naomi2.zip",
+      "awbios.zip",
+      "airlbios.zip",
+      "f355bios.zip",
+      "f355dlx.zip",
+      "hod2bios.zip",
+      "segasp.zip"
+    ],
+    "required": [],
+    "subdir": "dc/"
   },
   "game.libretro.fmsx": {
     "_source": "grout:fmsx_libretro",
@@ -534,6 +563,11 @@
     ],
     "required": []
   },
+  "game.libretro.ppsspp": {
+    "_source": "ppsspp:libretro/libretro.cpp (data files ship with the add-on)",
+    "optional": [],
+    "required": []
+  },
   "game.libretro.prboom": {
     "_source": "docs.libretro.com",
     "optional": [],
@@ -552,6 +586,13 @@
     "_source": "docs.libretro.com (no BIOS section)",
     "optional": [],
     "required": []
+  },
+  "game.libretro.rpcs3": {
+    "_source": "game.libretro.rpcs3 addon.xml.in",
+    "optional": [],
+    "required": [
+      "PS3UPDAT.PUP"
+    ]
   },
   "game.libretro.sameboy": {
     "_source": "grout:sameboy_libretro",

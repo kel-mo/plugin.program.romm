@@ -44,6 +44,10 @@
     "ext": "srm",
     "mode": "kodi"
   },
+  "game.libretro.beetle-psx-hw": {
+    "ext": "srm",
+    "mode": "kodi"
+  },
   "game.libretro.beetle-saturn": {
     "ext": "srm",
     "mode": "kodi"
@@ -103,6 +107,10 @@
   "game.libretro.fceumm": {
     "ext": "srm",
     "mode": "kodi"
+  },
+  "game.libretro.flycast": {
+    "mode": "core",
+    "multi": true
   },
   "game.libretro.fmsx": {
     "mode": "none"
@@ -188,6 +196,10 @@
   "game.libretro.pokemini": {
     "ext": "eep",
     "mode": "core"
+  },
+  "game.libretro.ppsspp": {
+    "mode": "core",
+    "multi": true
   },
   "game.libretro.prboom": {
     "mode": "core",
