@@ -1,5 +1,5 @@
 {
-  "_notes": "Keyed by Kodi core id. mode 'kodi': the core exposes RETRO_MEMORY_SAVE_RAM, so Kodi writes Savestates/InGameSaves/<rom file name>.sav itself; 'core': the core writes <rom stem>.<ext> into addon_data/<core>/save/; 'none': the core keeps no in-game saves. multi: saves are folders or shared files, never synced. Derived from retro_get_memory_size() and save-path code of each core's libretro source; _unverified: the mode depends on a core option (memory card type) whose default was not checked.",
+  "_notes": "Keyed by Kodi core id. mode 'kodi': the core exposes RETRO_MEMORY_SAVE_RAM, so Kodi writes games/<rom file name>_<crc>/savedata.srm in the profile itself; 'core': the core writes <rom stem>.<ext> into addon_data/<core>/save/; 'none': the core keeps no in-game saves. multi: saves are folders or shared files, never synced. Derived from retro_get_memory_size() and save-path code of each core's libretro source; _unverified: the mode depends on a core option (memory card type) whose default was not checked.",
   "game.libretro.2048": {
     "ext": "srm",
     "mode": "kodi"

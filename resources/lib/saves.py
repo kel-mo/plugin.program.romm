@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """In-game save sync with RomM (slot "autosave"); Kodi save states are never synced."""
 import os
+import re
 import shutil
 from datetime import datetime, timezone
 
@@ -14,7 +15,8 @@ EXTS = ('srm', 'sav', 'rtc', 'eep', 'fla', 'mpk', 'sra', 'dsv', 'mcr', 'mcd', 'b
 SIDE_EXTS = {'rtc'}                                   # companions of the SRAM file, one save per slot
 TABLE_FILE = kodi.data_file('core_saves.json')
 STATE_FILE = kodi.profile_file('saves_state.json')
-KODI_EXT = '.sav'
+GAMES_DIR = 'special://profile/games'
+KODI_SAVE = 'savedata.srm'
 
 _table = None
 
@@ -26,17 +28,29 @@ def core_entry(core_id):
     return _table.get(core_id)
 
 
-def savestates_dir():
-    # ProfileManager::GetSavestatesFolder: profile folder when it has its own databases, else master
-    for special in ('special://profile/Savestates/', 'special://masterprofile/Savestates/'):
-        path = xbmcvfs.translatePath(special)
-        if os.path.isdir(path):
-            return path
-    return xbmcvfs.translatePath('special://profile/Savestates/')
+def _crc32(data):
+    """Kodi's Crc32: MSB first, no reflection or final XOR."""
+    crc = 0xFFFFFFFF
+    for byte in data:
+        crc ^= byte << 24
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x04C11DB7 if crc & 0x80000000 else crc << 1) & 0xFFFFFFFF
+    return crc
 
 
-def kodi_dir():
-    return os.path.join(savestates_dir(), 'InGameSaves')
+def kodi_save(launch_path):
+    """Kodi's in-game save for a game file, as CGameUtils::GetGameFolder names its folder."""
+    parts = [p for p in re.split(r'[/\\]', launch_path) if p]
+    if re.match(r'[A-Za-z]:|\\\\', launch_path):            # URIUtils::IsDOSPath: drive or server isn't keyed
+        parts = parts[1:]
+    name = parts[-1].replace('?', '_').encode('utf-8')      # CUtil::MakeLegalFileName
+    if len(name) > 200:                                      # cut on a UTF-8 character boundary
+        end = 200
+        while end > 0 and name[end] & 0xC0 == 0x80:
+            end -= 1
+        name = name[:end]
+    folder = '{}_{:08x}'.format(name.decode('utf-8'), _crc32('/'.join(parts[-3:]).encode('utf-8')))
+    return os.path.join(xbmcvfs.translatePath(GAMES_DIR), folder, KODI_SAVE)
 
 
 def core_dir(core_id):
@@ -76,7 +90,7 @@ def local_files(launch_path, core_ids):
     name = os.path.basename(launch_path)
     stem = os.path.splitext(name)[0]
     out = []
-    path = os.path.join(kodi_dir(), name + KODI_EXT)
+    path = kodi_save(launch_path)
     if os.path.isfile(path):
         out.append((path, stem + '.srm'))              # raw SRAM, same bytes as RetroArch .srm
     for core_id in core_ids:
@@ -107,7 +121,7 @@ def target(launch_path, core_ids):
             continue
         if entry.get('mode') == 'core':
             return os.path.join(core_dir(core_id), stem + '.' + (entry.get('ext') or 'srm'))
-        return os.path.join(kodi_dir(), name + KODI_EXT)
+        return kodi_save(launch_path)
     return None
 
 

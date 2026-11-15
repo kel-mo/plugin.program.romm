@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addon id="plugin.program.romm" name="RomM" version="0.3.7" provider-name="kel-mo">
   <requires>
-    <import addon="xbmc.python" version="3.1.0"/>
+    <import addon="xbmc.python" version="3.1.1"/>
     <import addon="script.module.pyqrcode" version="1.2.1"/>
   </requires>
   <extension point="xbmc.python.pluginsource" library="default.py">
