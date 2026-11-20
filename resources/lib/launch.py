@@ -165,6 +165,7 @@ def resolve(handle, rom_id):
         if not launch_path:
             xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
             return
+        cores.install_controllers([game_client] if game_client else cores.candidates(slug))
         li = xbmcgui.ListItem(rom.get('name') or os.path.basename(launch_path), path=launch_path, offscreen=True)
         fill_game_tag(li, rom, game_client=game_client)
         if rom.get('path_cover_large'):

@@ -10,6 +10,7 @@ from . import kodi
 
 TABLE_FILE = kodi.data_file('platform_cores.json')
 USER_FILE = kodi.profile_file('platform_cores_user.json')
+DECLINED_CONTROLLERS_FILE = kodi.profile_file('controllers_declined.json')
 
 # preferred launch file types, best first
 LAUNCH_PRIORITY = ['m3u', 'cue', 'chd', 'gdi', 'pbp', 'ccd', 'toc', 'rvz', 'wbfs', 'gcz', 'ciso', 'iso',
@@ -101,6 +102,47 @@ def available_clients():
     return dict(_clients(installed=False), **_clients(enabled=False))
 
 
+def _controllers(installed):
+    result = kodi.jsonrpc('Addons.GetAddons', type='kodi.game.controller', installed=installed) or {}
+    return set(a['addonid'] for a in result.get('addons', []) or [])
+
+
+def installed_controllers():
+    return _controllers(True)
+
+
+def first_port_controllers(core_id):
+    """Controller profiles the core's first controller port accepts, in its topology.xml's order."""
+    result = kodi.jsonrpc('Addons.GetAddonDetails', addonid=core_id, properties=['path']) or {}
+    try:
+        root = ET.parse(os.path.join((result.get('addon') or {})['path'], 'resources', 'topology.xml')).getroot()
+    except (KeyError, TypeError, OSError, ET.ParseError):
+        return []
+    for port in root.findall('port'):
+        if port.get('type') not in ('keyboard', 'mouse'):    # game.libretro reads no type as controller
+            return [a.get('controller') for a in port.findall('accepts') if a.get('controller')]
+    return []
+
+
+def install_controllers(core_ids):
+    """Offer a profile for each core whose first port has none; Kodi doesn't for its built-in cores."""
+    declined = set(kodi.read_json(DECLINED_CONTROLLERS_FILE, []) or [])
+    for core_id in core_ids:
+        accepted = first_port_controllers(core_id)
+        if not accepted or declined.intersection(accepted) or installed_controllers().intersection(accepted):
+            continue
+        installable = _controllers(False)
+        wanted = next((c for c in accepted if c in installable), None)
+        if not wanted:                                   # no repository has one: nothing to offer
+            continue
+        xbmc.executebuiltin('InstallAddon({})'.format(wanted), True)
+        if wanted not in installed_controllers():
+            kodi.log('controller profile {} not installed for {}'.format(wanted, core_id))
+            declined.add(wanted)
+            kodi.write_json(DECLINED_CONTROLLERS_FILE, sorted(declined))
+            return
+
+
 def user_choices():
     return kodi.read_json(USER_FILE, {}) or {}
 
@@ -117,6 +159,7 @@ def set_user_choice(slug, core_id):
 
 def reset_user_choices():
     kodi.write_json(USER_FILE, {})
+    kodi.write_json(DECLINED_CONTROLLERS_FILE, [])
 
 
 def candidates(slug, installed=None, choices=None):

@@ -235,7 +235,7 @@ msgid "Reset emulator choices"
 msgstr ""
 
 msgctxt "#30206"
-msgid "Forget all per-platform emulator selections."
+msgid "Forget all per-platform emulator selections, and the controller profiles you declined."
 msgstr ""
 
 # Settings: library 30300-30399
