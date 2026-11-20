@@ -1563,6 +1563,21 @@
         "wia"
       ]
     },
+    "wiiu": {
+      "name": "Nintendo Wii U",
+      "cores": [
+        "game.libretro.cemu"
+      ],
+      "extensions": [
+        "elf",
+        "iso",
+        "rpx",
+        "tmd",
+        "wua",
+        "wud",
+        "wux"
+      ]
+    },
     "wonderswan": {
       "name": "WonderSwan",
       "cores": [
