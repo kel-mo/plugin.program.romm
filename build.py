@@ -16,11 +16,21 @@ def version():
         return re.search(r'<addon[^>]*\sversion="([^"]+)"', f.read()).group(1)
 
 
+def drop_export_ignore(paths):
+    """Drop what git archive would: export-ignore on the file or any parent dir."""
+    parts = {p: ['/'.join(p.split('/')[:i + 1]) for i in range(p.count('/') + 1)] for p in paths}
+    names = sorted({n for ns in parts.values() for n in ns})
+    out = subprocess.check_output(['git', 'check-attr', '-z', '--stdin', 'export-ignore'], cwd=HERE,
+                                  input=''.join(n + '\0' for n in names).encode()).decode().split('\0')
+    skip = {p for p, v in zip(out[0::3], out[2::3]) if v == 'set'}
+    return [p for p in paths if skip.isdisjoint(parts[p])]
+
+
 def tracked_files():
     """Ship only what git tracks; fall back to a directory walk outside a checkout."""
     try:
         out = subprocess.check_output(['git', 'ls-files', '-z'], cwd=HERE)
-        return [p for p in out.decode().split('\0') if p]
+        return drop_export_ignore([p for p in out.decode().split('\0') if p])
     except (OSError, subprocess.CalledProcessError):
         found = []
         for base, dirs, files in os.walk(HERE):
