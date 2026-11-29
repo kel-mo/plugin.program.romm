@@ -14,6 +14,7 @@ from .api import ApiError, AuthError, RommClient
 
 BASE = 'plugin://{}/'.format(kodi.ADDON_ID)
 HANDLE = -1
+PATH = ''                                # this listing's own path, Container.FolderPath while it shows
 SORTS = [('name', 30305), ('first_release_date', 30306), ('average_rating', 30307),
          ('created_at', 30308), ('last_played', 30309)]
 RUN_ACTIONS = {'download', 'random', 'details', 'versions', 'sync_now', 'favourite', 'backlog', 'status', 'hide'}
@@ -201,7 +202,7 @@ def roms(client, params):
         xbmcplugin.setPluginCategory(HANDLE, params['name'])
     if filters['order_by'] == 'name' and (total or 0) > limit:          # a long list by name: skip to an initial
         folder(kodi.L(30037), 'letters', **{k: v for k, v in params.items() if k not in ('action', 'offset')})
-    fanart.queue(items)
+    fanart.queue(items, PATH)
     for rom in items:
         rom_item(client, rom, installed, choices, cached_ids, favourite_ids, not params.get('order_by'), available)
     if offset + limit < (total or 0):
@@ -311,8 +312,9 @@ def sync_now(client):
 
 # --------------------------------------------------------------------- main
 def run(argv):
-    global HANDLE
+    global HANDLE, PATH
     HANDLE = int(argv[1])
+    PATH = argv[0] + argv[2]
     params = dict(parse_qsl(argv[2].lstrip('?')))
     action = params.get('action', 'root')
     kodi.debug('action={} params={}'.format(action, json.dumps(params)))

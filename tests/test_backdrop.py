@@ -153,6 +153,36 @@ class Fanart(unittest.TestCase):
         fanart.refresh()
         self.assertEqual(xbmc.BUILTINS, ['Container.Refresh'])                    # someone else's list: left alone
 
+    def serve(self, ticks):
+        fanart.serve(type('Ticks', (), {'waits': iter([False] * ticks + [True]),
+                                        'waitForAbort': lambda s, t: next(s.waits), 'abortRequested': lambda s: False})())
+
+    def test_a_list_left_behind_has_its_requests_dropped(self):
+        client = Shots()
+        fanart.queue([self.rom(1), self.rom(2)], 'plugin://plugin.program.romm/?action=roms&offset=0')
+        self.assertEqual(fanart.work(xbmc.Monitor(), client, listing='plugin://plugin.program.romm/?action=platforms'), 0)
+        self.assertEqual(fanart.queued(), [])
+        self.assertEqual(client.fetched, [])
+
+    def test_a_page_is_refreshed_when_its_top_fills_in_and_when_it_is_done(self):
+        client = Shots()
+        page = 'plugin://plugin.program.romm/?action=roms&platform_id=8'
+        xbmc.INFOLABELS['Container.FolderPath'] = page
+        fanart.queue([self.rom(n) for n in range(1, 4)], page)
+        with mock.patch.object(fanart, 'BATCH', 1), mock.patch.object(fanart, 'RommClient', lambda timeout: client):
+            self.serve(3)
+        self.assertEqual(len(client.fetched), 3)
+        self.assertEqual(xbmc.BUILTINS, ['Container.Refresh', 'Container.Refresh'])
+
+    def test_nothing_is_made_while_a_game_plays(self):
+        client = Shots()
+        fanart.queue([self.rom(1)])
+        with mock.patch.object(fanart.xbmc, 'getCondVisibility', lambda c: c == 'Player.HasGame'), \
+                mock.patch.object(fanart, 'RommClient', lambda timeout: client):
+            self.serve(2)
+        self.assertEqual(client.fetched, [])
+        self.assertEqual(len(fanart.queued()), 1)
+
     def test_consoles_stretch_and_handhelds_keep_their_pixels(self):
         from PIL import Image
         client = Shots()

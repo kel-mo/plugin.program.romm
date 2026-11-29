@@ -39,7 +39,7 @@ class Letters(unittest.TestCase):
         self.settings = dict(xbmcaddon.SETTINGS)
         xbmcaddon.SETTINGS.update({'server_url': 'http://romm', 'token': 't', 'page_size': '100'})
         self.addCleanup(lambda: (xbmcaddon.SETTINGS.clear(), xbmcaddon.SETTINGS.update(self.settings)))
-        self.quiet = mock.patch.object(plugin.fanart, 'queue', lambda roms: 0)
+        self.quiet = mock.patch.object(plugin.fanart, 'queue', lambda roms, listing=None: 0)
         self.quiet.start()
         self.addCleanup(self.quiet.stop)
         del xbmcplugin.ITEMS[:]

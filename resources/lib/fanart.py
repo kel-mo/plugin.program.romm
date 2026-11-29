@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Game backdrops: a screenshot composed to fit the screen, see backdrop.py. A listing queues the ones it
-lacks and shows the plain screenshot meanwhile; the service makes them and refreshes the list once."""
+lacks and shows the plain screenshot meanwhile; the service makes them for the list on screen and refreshes it."""
 import hashlib
 import os
 import traceback
@@ -60,36 +60,64 @@ def art(client, rom):
     return client.asset_url(shot)
 
 
-def queue(roms):
-    """Ask the service for the backdrops a listing lacks."""
+def queue(roms, listing=None):
+    """Ask the service for the backdrops a listing lacks; listing is its path, the list they are for."""
     wanted = {screenshot(r): aspect(r) for r in roms if screenshot(r) and not os.path.exists(path(screenshot(r)))}
     if not wanted:
         return 0
     kodi.ensure_dir(queue_dir())
     for shot, ratio in wanted.items():
         request = os.path.join(queue_dir(), name(shot) + '.json')
-        if not os.path.exists(request):
-            kodi.write_json(request, {'shot': shot, 'aspect': ratio, 'look': look()})
+        if listing or not os.path.exists(request):     # asked again: it belongs to this list now
+            kodi.write_json(request, {'shot': shot, 'aspect': ratio, 'look': look(), 'listing': listing})
     return len(wanted)
 
 
 # ---------------------------------------------------------------- service
 def serve(monitor):
-    """On its own thread: make what listings have queued, a page at a time, and refresh the list showing it."""
+    """On its own thread: make what the list on screen has queued, a batch at a time, and refresh it twice:
+    once its top has filled in, and once it is done. Nothing is made while a game plays."""
+    topped = None                                       # the list refreshed for its first batch
     while not monitor.waitForAbort(1):
         try:
-            made = work(monitor)
-            if made:
+            if xbmc.getCondVisibility('Player.HasGame'):
+                continue
+            listing = xbmc.getInfoLabel('Container.FolderPath')
+            made = work(monitor, listing=listing)
+            if not made:
+                continue
+            left = bool(queued())
+            if listing != topped or not left:
                 kodi.log('backdrops: made {}{}'.format(made, ', list refreshed' if refresh() else ''))
+                topped = listing if left else None
+            else:
+                kodi.log('backdrops: made {}'.format(made))
         except Exception:                               # never take the service down with it
             kodi.log('backdrops failed: {}'.format(traceback.format_exc()), xbmc.LOGWARNING)
 
 
-def work(monitor, client=None):
-    """Make a batch of queued backdrops; how many were made."""
+def queued():
     try:
-        requests = sorted((n for n in os.listdir(queue_dir()) if n.endswith('.json')),
-                          key=lambda n: os.path.getmtime(os.path.join(queue_dir(), n)))[:BATCH]   # as listed
+        return [n for n in os.listdir(queue_dir()) if n.endswith('.json')]
+    except OSError:
+        return []
+
+
+def work(monitor, client=None, listing=None):
+    """Make a batch of queued backdrops; how many were made. Given the list on screen, requests from
+    lists no longer shown are dropped: they are asked again when their list is."""
+    names = queued()
+    if listing is not None:
+        for n in list(names):
+            asked = (kodi.read_json(os.path.join(queue_dir(), n)) or {}).get('listing')
+            if asked and asked != listing:
+                names.remove(n)
+                try:
+                    os.remove(os.path.join(queue_dir(), n))
+                except OSError:
+                    pass
+    try:
+        requests = sorted(names, key=lambda n: os.path.getmtime(os.path.join(queue_dir(), n)))[:BATCH]  # as listed
     except OSError:
         return 0
     made = 0
