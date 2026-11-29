@@ -87,6 +87,12 @@ def keeps_archives(slug):
     return bool(entry and entry.get('keep_archives'))
 
 
+def autodetects(slug):
+    """True when the platform's core finds the game from the launch file's folder (ScummVM)."""
+    entry = platform_entry(slug)
+    return bool(entry and entry.get('autodetect'))
+
+
 def installed_clients():
     result = kodi.jsonrpc('Addons.GetAddons', type='kodi.gameclient', enabled=True) or {}
     return set(a['addonid'] for a in result.get('addons', []) or [])

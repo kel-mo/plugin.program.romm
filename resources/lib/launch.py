@@ -76,8 +76,10 @@ def fill_game_tag(li, rom, platform_name=None, game_client=None):
     return tag
 
 
-def choose(files, candidates, exts, pin, choice=None):
+def choose(files, candidates, exts, pin, choice=None, autodetect=False):
     """(core to pin or None, launch file). A pinned core must list the launch file's extension."""
+    if autodetect and candidates:                       # the core finds the game from the file's folder
+        return candidates[0], cache.pick_launch_file(files, exts)
     if not (pin and candidates):
         return None, cache.pick_launch_file(files, exts)
     for core in candidates:
@@ -121,7 +123,8 @@ def prepare(rom, client, progress, want_play=True):
     exts = cores.extensions(slug)
     files = cache.extract_if_needed(files, exts, progress.files, cores.keeps_archives(slug))
     choice = cores.user_choices().get(cores.canonical_slug(slug))
-    pinned, launch_path = choose(files, candidates, exts, pin_wanted(want_play, candidates, choice), choice)
+    pinned, launch_path = choose(files, candidates, exts, pin_wanted(want_play, candidates, choice), choice,
+                                 cores.autodetects(slug))
     if not launch_path:
         raise ApiError(kodi.L(30623))
     if want_play:

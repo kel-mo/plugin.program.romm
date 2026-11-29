@@ -70,6 +70,18 @@ class Choose(unittest.TestCase):
             core, path = launch.choose(files, ['flycast'], {'7z', 'bin', 'dat', 'lst', 'zip'}, True)
         self.assertEqual((core, os.path.basename(path)), ('flycast', 'ikaruga.zip'))
 
+    def test_scummvm_game_without_a_hook_pins_the_core_on_its_data(self):
+        files = self.files('readme.txt', 'sky.dnr', 'sky.dsk')
+        with open(files[2], 'wb') as f:
+            f.write(b'x' * 64)
+        core, path = launch.choose(files, ['scummvm'], {'scummvm'}, False, autodetect=True)
+        self.assertEqual((core, os.path.basename(path)), ('scummvm', 'sky.dsk'))
+
+    def test_scummvm_hook_is_preferred(self):
+        files = self.files('sky.dsk', 'sky.scummvm')
+        core, path = launch.choose(files, ['scummvm'], {'scummvm'}, False, autodetect=True)
+        self.assertEqual((core, os.path.basename(path)), ('scummvm', 'sky.scummvm'))
+
     def test_core_sharing_no_type_with_the_platform_is_passed_over(self):
         files = self.files('Game.dsk')
         with mock.patch.object(cores, 'core_extensions', side_effect={'a': {'xyz'}, 'b': {'dsk'}}.get):
