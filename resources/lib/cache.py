@@ -116,10 +116,15 @@ def _game_files(rom):
     return files
 
 
+def _in_folder(rom):
+    # nested single file: one file at the top, the rest in subfolders (a PS3 disc folder)
+    return bool(rom.get('has_multiple_files') or rom.get('has_nested_single_file'))
+
+
 def _relative_name(rom, rom_file):
     base = (rom.get('full_path') or '').rstrip('/') + '/'
     full = rom_file.get('full_path') or ''
-    if base and full.startswith(base) and rom.get('has_multiple_files'):
+    if base and full.startswith(base) and _in_folder(rom):
         return full[len(base):]
     return rom_file['file_name']
 
@@ -137,7 +142,7 @@ def ensure_rom(rom, client, progress=None):
     kept = is_kept(rid)                                 # its files may hold progress: fetch only what's missing
     files = _game_files(rom)
     local = []
-    if rom.get('has_multiple_files') and files:
+    if _in_folder(rom) and files:
         subdir = safe_join(directory, rom.get('fs_name_no_ext') or rom.get('fs_name') or 'game')
         total = len(files)
         for i, f in enumerate(files, 1):
