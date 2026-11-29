@@ -12,6 +12,11 @@ class PlatformKey(unittest.TestCase):
         self.assertTrue(cores.keeps_archives(cores.platform_key('arcade', 'naomi2')))
         self.assertEqual(cores.platform_key('arcade', 'naomigd'), 'naomi')
 
+    def test_arcade_falls_back_to_mame(self):
+        self.assertEqual(cores.mapped_cores('arcade'), ['game.libretro.fbneo', 'game.libretro.mame2003_plus',
+                                                        'game.libretro.mame2010', 'game.libretro.mame2000'])
+        self.assertEqual(cores.platform_key('arcade', 'mame'), 'arcade')
+
     def test_folder_alias(self):
         self.assertEqual(cores.platform_key('dc', 'dreamcast'), 'dc')
 

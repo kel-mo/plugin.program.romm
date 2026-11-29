@@ -70,6 +70,13 @@ class Choose(unittest.TestCase):
             core, path = launch.choose(files, ['flycast'], {'7z', 'bin', 'dat', 'lst', 'zip'}, True)
         self.assertEqual((core, os.path.basename(path)), ('flycast', 'ikaruga.zip'))
 
+    def test_mame_chd_game_starts_its_zip(self):
+        os.makedirs(os.path.join(self.dir, 'kinst', 'kinst'), exist_ok=True)
+        files = self.files('kinst/kinst.zip', 'kinst/kinst/kinst.chd')
+        with mock.patch.object(cores, 'core_extensions', return_value={'zip', 'chd', '7z'}):
+            core, path = launch.choose(files, ['mame2010'], cores.extensions('arcade'), True)
+        self.assertEqual((core, os.path.basename(path)), ('mame2010', 'kinst.zip'))
+
     def test_scummvm_game_without_a_hook_pins_the_core_on_its_data(self):
         files = self.files('readme.txt', 'sky.dnr', 'sky.dsk')
         with open(files[2], 'wb') as f:

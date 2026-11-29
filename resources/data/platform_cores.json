@@ -108,7 +108,10 @@
     "arcade": {
       "name": "Arcade",
       "cores": [
-        "game.libretro.fbneo"
+        "game.libretro.fbneo",
+        "game.libretro.mame2003_plus",
+        "game.libretro.mame2010",
+        "game.libretro.mame2000"
       ],
       "extensions": [
         "7z",
@@ -1738,12 +1741,9 @@
     "game.libretro.bsnes-hd",
     "game.libretro.cannonball",
     "game.libretro.dinothawr",
-    "game.libretro.mame2000",
-    "game.libretro.mame2003_plus",
-    "game.libretro.mame2010",
     "game.libretro.mrboom",
     "game.libretro.nx",
     "game.libretro.tyrquake"
   ],
-  "_notes": "Sources: Kodi core ids/extensions from each game.libretro.* addon.xml in the tv.kodi.Kodi flatpak build and the LibreELEC add-on repository (ARMv8/aarch64 and Generic/x86_64); cores are offered only when Kodi reports them installed or installable, so a core missing on one build is harmless; slugs validated against RomM backend/utils/platform_slugs.py (UniversalPlatformSlug); aliases from RomM alembic 0046_migrate_platform_slugs.py OLD_SLUGS_TO_NEW_MAP, backend/utils/platform_aliases.py PLATFORM_FS_ALIASES (Batocera/RetroBat/ES-DE folder names), Grout bios/data/platform_cores.json fs_slugs and common IGDB-era slugs. Core preference was cross-checked against Grout platform_cores.json and RomM frontend _EJS_CORES_MAP. Ordering is best-first for a TV box: accuracy and compatibility over speed (beetle-psx-hw > beetle-psx > swanstation > pcsx-rearmed; beetle-saturn > yabasanshiro > yabause; mesen-s > supafaust > beetle-bsnes as no snes9x core exists in Kodi; mesen > nestopia > fceumm > quicknes; mgba > vbam > beetle-gba; gambatte > sameboy > mgba for GB/GBC; gearcoleco > bluemsx, which lists no cv or bin; cap32 > crocods), except lynx where handy is first because it boots without lynxboot.img, and dos where dosbox-pure is first for zip/gamepad support. Sega systems prefer genplus > picodrive > blastem (BlastEm's 32X/Mega-CD support is incomplete; genplus has no 32X). Arcade platforms map to fbneo only, which needs FBNeo romsets. RomM files naomi, naomi2 and atomiswave folders as arcade, so those keys match the platform's folder name (fs_slug); they list Flycast's arcade extensions and keep their sets whole. dc lists Flycast's extensions without zip, 7z, bin, dat and lst, which Flycast loads only as Naomi/Atomiswave sets, so a zipped disc is unpacked. Otherwise extensions is the lowercase union of the listed cores' addon.xml extensions with the '/' directory marker dropped."
+  "_notes": "Sources: Kodi core ids/extensions from each game.libretro.* addon.xml in the tv.kodi.Kodi flatpak build and the LibreELEC add-on repository (ARMv8/aarch64 and Generic/x86_64); cores are offered only when Kodi reports them installed or installable, so a core missing on one build is harmless; slugs validated against RomM backend/utils/platform_slugs.py (UniversalPlatformSlug); aliases from RomM alembic 0046_migrate_platform_slugs.py OLD_SLUGS_TO_NEW_MAP, backend/utils/platform_aliases.py PLATFORM_FS_ALIASES (Batocera/RetroBat/ES-DE folder names), Grout bios/data/platform_cores.json fs_slugs and common IGDB-era slugs. Core preference was cross-checked against Grout platform_cores.json and RomM frontend _EJS_CORES_MAP. Ordering is best-first for a TV box: accuracy and compatibility over speed (beetle-psx-hw > beetle-psx > swanstation > pcsx-rearmed; beetle-saturn > yabasanshiro > yabause; mesen-s > supafaust > beetle-bsnes as no snes9x core exists in Kodi; mesen > nestopia > fceumm > quicknes; mgba > vbam > beetle-gba; gambatte > sameboy > mgba for GB/GBC; gearcoleco > bluemsx, which lists no cv or bin; cap32 > crocods), except lynx where handy is first because it boots without lynxboot.img, and dos where dosbox-pure is first for zip/gamepad support. Sega systems prefer genplus > picodrive > blastem (BlastEm's 32X/Mega-CD support is incomplete; genplus has no 32X). arcade maps to fbneo > mame2003_plus > mame2010 > mame2000, and the other arcade platforms to fbneo only; each core needs its own romset version, and fbneo is not built for the tv.kodi.Kodi flatpak, so mame2003_plus leads there. arcade leaves out chd, which MAME reads beside a game's zip, so the zip launches. RomM files naomi, naomi2 and atomiswave folders as arcade, so those keys match the platform's folder name (fs_slug); they list Flycast's arcade extensions and keep their sets whole. dc lists Flycast's extensions without zip, 7z, bin, dat and lst, which Flycast loads only as Naomi/Atomiswave sets, so a zipped disc is unpacked. Otherwise extensions is the lowercase union of the listed cores' addon.xml extensions with the '/' directory marker dropped."
 }
