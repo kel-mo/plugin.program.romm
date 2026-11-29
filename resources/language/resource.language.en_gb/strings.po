@@ -512,6 +512,10 @@ msgctxt "#30644"
 msgid "Download folder cleared, except games that keep their progress in their own files"
 msgstr ""
 
+msgctxt "#30645"
+msgid "Not enough space to download {0}: it needs {1} and {2} is free."
+msgstr ""
+
 # Settings: sync 30700-30799
 
 msgctxt "#30700"

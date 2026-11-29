@@ -15,6 +15,7 @@ from .cores import LAUNCH_PRIORITY
 
 MARKER = '.romm.json'
 EXTRACTED = '.romm-extracted'
+ABANDONED_AFTER = 24 * 3600
 ARCHIVE_EXTS = {'zip', '7z'}
 # disc images, which a core that reads zips (Saturn's, for ST-V sets) can't read from one
 DISC_EXTS = {'cue', 'chd', 'iso', 'gdi', 'ccd', 'toc', 'mds', 'cdi', 'pbp', 'm3u', 'cso', 'ciso', 'zso',
@@ -129,11 +130,48 @@ def _relative_name(rom, rom_file):
     return rom_file['file_name']
 
 
+def _subdir(rom, directory):
+    return safe_join(directory, rom.get('fs_name_no_ext') or rom.get('fs_name') or 'game')
+
+
+def _stale(rom, marker, directory):
+    """The cached copy no longer matches the server's: renamed, resized, or a file where a folder belongs."""
+    if marker.get('fs_name') != rom.get('fs_name') or marker.get('size') not in (None, rom.get('fs_size_bytes')):
+        return True
+    if _in_folder(rom):
+        sub = _subdir(rom, directory) + os.sep
+        return not all(p.startswith(sub) for p in marker.get('files', []))
+    return False
+
+
+def _still_needed(dest, size):
+    """Bytes a download of dest has left to fetch, after any .part it can resume."""
+    part = dest + '.part'
+    return max(0, (size or 0) - (os.path.getsize(part) if os.path.exists(part) else 0))
+
+
+def _gb(n):
+    return '{:.1f} GB'.format(n / (1 << 30))
+
+
+def make_room(rom_id, need, title=''):
+    """Evict for a download of need bytes, and refuse it when the disk still can't hold it."""
+    if not need:
+        return
+    evict(keep_rom_id=rom_id, need=need)
+    free = shutil.disk_usage(root()).free
+    if free < need:
+        raise ApiError(kodi.L(30645, title or rom_id, _gb(need), _gb(free)))
+
+
 def ensure_rom(rom, client, progress=None):
     """Download every game file of a ROM. Returns (directory, [local paths])."""
     rid = rom['id']
     directory = rom_dir(rid)
     marker = kodi.read_json(marker_path(rid))
+    if marker and _stale(rom, marker, directory) and not is_kept(rid):
+        remove(rid)                                     # changed on the server: fetch it afresh
+        marker = None
     if marker and marker.get('fs_name') == rom.get('fs_name') and all(os.path.exists(p) for p in marker.get('files', [])):
         _touch(rid)
         return directory, marker['files']
@@ -141,26 +179,32 @@ def ensure_rom(rom, client, progress=None):
     kodi.ensure_dir(directory)
     kept = is_kept(rid)                                 # its files may hold progress: fetch only what's missing
     files = _game_files(rom)
+    title = rom.get('name') or rom.get('fs_name') or ''
     local = []
     if _in_folder(rom) and files:
-        subdir = safe_join(directory, rom.get('fs_name_no_ext') or rom.get('fs_name') or 'game')
+        subdir = _subdir(rom, directory)
         total = len(files)
+        todo = []
         for i, f in enumerate(files, 1):
             dest = safe_join(subdir, _relative_name(rom, f).replace('/', os.sep))
             if not (os.path.exists(dest) and (kept or os.path.getsize(dest) == (f.get('file_size_bytes') or -1))):
-                client.download(client.rom_file_url(f), dest, f.get('file_size_bytes'),
-                                progress and (lambda d, t, i=i, n=f['file_name']: progress(d, t, i, total, n)))
+                todo.append((i, f, dest))
             local.append(dest)
+        make_room(rid, sum(_still_needed(dest, f.get('file_size_bytes')) for _i, f, dest in todo), title)
+        for i, f, dest in todo:
+            client.download(client.rom_file_url(f), dest, f.get('file_size_bytes'),
+                            progress and (lambda d, t, i=i, n=f['file_name']: progress(d, t, i, total, n)))
     else:
         name = rom.get('fs_name') or (files[0]['file_name'] if files else str(rid))
         dest = safe_join(directory, name)
         size = rom.get('fs_size_bytes')
         if not (os.path.exists(dest) and (kept or size and os.path.getsize(dest) == size)):
+            make_room(rid, _still_needed(dest, size), title)
             url = client.rom_file_url(files[0]) if len(files) == 1 else client.rom_content_url(rom)
             client.download(url, dest, size, progress and (lambda d, t: progress(d, t, 1, 1, name)))
         local.append(dest)
 
-    new = {'rom_id': rid, 'fs_name': rom.get('fs_name'), 'name': rom.get('name'),
+    new = {'rom_id': rid, 'fs_name': rom.get('fs_name'), 'name': rom.get('name'), 'size': rom.get('fs_size_bytes'),
            'platform_slug': rom.get('platform_slug'), 'platform_fs_slug': rom.get('platform_fs_slug'),
            'files': local, 'downloaded': int(time.time())}
     if kept:
@@ -340,7 +384,33 @@ def remove(rom_id):
     shutil.rmtree(rom_dir(rom_id), ignore_errors=True)
 
 
-def evict(keep_rom_id=None):
+def _newest(path):
+    newest = os.path.getmtime(path)
+    for base, _dirs, names in os.walk(path):
+        for n in names:
+            try:
+                newest = max(newest, os.path.getmtime(os.path.join(base, n)))
+            except OSError:
+                pass
+    return newest
+
+
+def drop_abandoned(keep_rom_id=None):
+    """Remove game folders a download left without a marker and hasn't touched for a day."""
+    base = root()
+    for name in os.listdir(base):
+        path = os.path.join(base, name)
+        if (not name.isdigit() or int(name) == keep_rom_id or not os.path.isdir(path)
+                or os.path.exists(os.path.join(path, MARKER))):
+            continue
+        if time.time() - _newest(path) > ABANDONED_AFTER:
+            kodi.log('removing abandoned download {}'.format(name))
+            shutil.rmtree(path, ignore_errors=True)
+
+
+def evict(keep_rom_id=None, need=0):
+    """Trim the cache to its limit, leaving room for need more bytes."""
+    drop_abandoned(keep_rom_id)
     pct = kodi.setting_int('cache_limit_pct')
     if pct <= 0:
         return
@@ -348,7 +418,7 @@ def evict(keep_rom_id=None):
     limit = (size + shutil.disk_usage(root()).free) * pct // 100   # share of cache plus free space
     held = False
     for _mtime, rid in entries():
-        if size <= limit:
+        if size + need <= limit:
             break
         if rid == keep_rom_id:
             continue
@@ -358,7 +428,7 @@ def evict(keep_rom_id=None):
         size -= dir_size(rom_dir(rid))
         kodi.log('evicting rom {} from cache'.format(rid))
         remove(rid)
-    if size > limit and held:
+    if size + need > limit and held:
         kodi.log('cache over its limit: games keeping progress in their files were not evicted')
         kodi.notify(kodi.L(30643))
 

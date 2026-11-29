@@ -1,4 +1,5 @@
 import os
+import time
 import unittest
 from unittest import mock
 
@@ -7,6 +8,7 @@ import xbmcaddon
 import xbmcgui
 
 from resources.lib import cache, kodi, plugin
+from resources.lib.api import ApiError
 
 
 class Kept(unittest.TestCase):
@@ -161,6 +163,51 @@ class OverLimit(unittest.TestCase):
             cache.evict()
         self.assertTrue(os.path.exists(game))
         self.assertIn(('notify', kodi.L(30643)), xbmcgui.LOG)
+
+
+class Room(unittest.TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        xbmcaddon.SETTINGS['cache_limit_pct'] = '50'
+        self.addCleanup(xbmcaddon.SETTINGS.pop, 'cache_limit_pct', None)
+
+    def game(self, rid, age):
+        directory = cache.rom_dir(rid)
+        os.makedirs(directory, exist_ok=True)
+        game = os.path.join(directory, 'game.sfc')
+        with open(game, 'wb') as f:
+            f.write(b'x' * 1000)
+        kodi.write_json(cache.marker_path(rid), {'rom_id': rid, 'files': [game]})
+        os.utime(cache.marker_path(rid), (age, age))
+        return directory
+
+    def test_room_made_for_the_next_download(self):
+        old, recent = self.game(1, 100), self.game(2, 200)
+        with mock.patch('shutil.disk_usage', return_value=mock.Mock(free=2000)):
+            cache.make_room(3, 1000)                    # limit 2000: the oldest goes
+        self.assertFalse(os.path.exists(old))
+        self.assertTrue(os.path.exists(recent))
+
+    def test_download_that_cannot_fit_is_refused(self):
+        with mock.patch('shutil.disk_usage', return_value=mock.Mock(free=10)):
+            with self.assertRaises(ApiError) as e:
+                cache.make_room(3, 1 << 30, 'Big Game')
+        self.assertIn('Big Game', str(e.exception))
+
+    def test_abandoned_download_goes_after_a_day(self):
+        stale, fresh = cache.rom_dir(8), cache.rom_dir(9)
+        for directory in (stale, fresh):
+            os.makedirs(directory, exist_ok=True)
+            with open(os.path.join(directory, 'game.iso.part'), 'wb') as f:
+                f.write(b'x')
+        day_ago = time.time() - cache.ABANDONED_AFTER - 60
+        for path in (stale, os.path.join(stale, 'game.iso.part')):
+            os.utime(path, (day_ago, day_ago))
+        cache.drop_abandoned()
+        self.assertFalse(os.path.exists(stale))
+        self.assertTrue(os.path.exists(fresh))      # may still be downloading
+
 
 if __name__ == '__main__':
     unittest.main()
