@@ -58,11 +58,13 @@ class GamePlayer(xbmc.Player):
 
 def push_saves(rom_id):
     from . import saves
+    saves.note_game_id(rom_id)
     client = RommClient(timeout=SERVICE_TIMEOUT)
     try:
         rom = client.rom(rom_id)
         uploaded, downloaded = device.with_device(
-            client, lambda device_id: saves.sync_rom(client, rom=rom, device_id=device_id, direction='push'))
+            client, lambda device_id: saves.sync_rom(client, rom=rom, device_id=device_id, direction='push',
+                                                      just_played=True))
     except ApiError as e:
         kodi.log('save sync for rom {} failed: {}'.format(rom_id, e), xbmc.LOGWARNING)
         kodi.error(kodi.L(30722))

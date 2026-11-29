@@ -1,5 +1,5 @@
 {
-  "_notes": "Keyed by Kodi core id. mode 'kodi': the core exposes RETRO_MEMORY_SAVE_RAM, so Kodi writes games/<rom file name>_<crc>/savedata.srm in the profile itself; 'core': the core writes <rom stem>.<ext> into addon_data/<core>/save/; 'none': the core keeps no in-game saves. multi: saves are folders or shared files, never synced. Derived from retro_get_memory_size() and save-path code of each core's libretro source; _unverified: the mode depends on a core option (memory card type) whose default was not checked. writes_content: with default options the core writes progress into the game files it loaded (disk images, a mounted DOS folder), unless they came as a zip or 7z, so the cache keeps those games out of eviction (hatari, uae, vice, dosbox, dosbox-pure, atari800 and px68k from their sources; uae2021 and uae4arm assumed like uae).",
+  "_notes": "Keyed by Kodi core id. mode 'kodi': the core exposes RETRO_MEMORY_SAVE_RAM, so Kodi writes games/<rom file name>_<crc>/savedata.srm in the profile itself; 'core': the core writes <rom stem>.<ext> into addon_data/<core>/save/; 'none': the core keeps no in-game saves. multi: saves are folders or shared files, never synced. Derived from retro_get_memory_size() and save-path code of each core's libretro source; _unverified: the mode depends on a core option (memory card type) whose default was not checked. writes_content: with default options the core writes progress into the game files it loaded (disk images, a mounted DOS folder), unless they came as a zip or 7z, so the cache keeps those games out of eviction (hatari, uae, vice, dosbox, dosbox-pure, atari800 and px68k from their sources; uae2021 and uae4arm assumed like uae). bundle (ScummVM): a game's saves are several files named after ScummVM's game id, read from lastselectedgame in scummvm.ini after it is played; they travel as one <rom stem>.scummvm.zip.",
   "game.libretro.2048": {
     "ext": "srm",
     "mode": "kodi"
@@ -258,6 +258,10 @@
   "game.libretro.sameboy": {
     "ext": "srm",
     "mode": "kodi"
+  },
+  "game.libretro.scummvm": {
+    "bundle": true,
+    "mode": "core"
   },
   "game.libretro.snes9x": {
     "ext": "srm",

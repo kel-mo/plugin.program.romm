@@ -1,11 +1,13 @@
 import os
+import shutil
 import unittest
+import zipfile
 from unittest import mock
 
 import support
 
-from resources.lib import saves
-from resources.lib.api import RommClient
+from resources.lib import cache, kodi, saves
+from resources.lib.api import RommClient, md5_file
 
 
 class KodiSave(unittest.TestCase):
@@ -147,6 +149,53 @@ class Negotiate(unittest.TestCase):
         client.negotiate_sync('dev', [], [7])
         self.assertEqual(sent[0][0], '/api/sync/negotiate')
         self.assertIs(sent[0][1]['restore_unlisted'], True)
+
+
+class ScummvmBundle(unittest.TestCase):
+    CORE = 'game.libretro.scummvm'
+    LAUNCH = '/c/9/Beneath a Steel Sky/sky.dsk'
+
+    def setUp(self):
+        self.saves = saves.core_dir(self.CORE)
+        profile = os.path.dirname(os.path.normpath(self.saves))
+        shutil.rmtree(profile, ignore_errors=True)
+        self.addCleanup(shutil.rmtree, profile, True)
+        system = os.path.join(profile, 'resources', 'system')
+        for d in (self.saves, system):
+            os.makedirs(d)
+        with open(os.path.join(system, 'scummvm.ini'), 'w') as f:
+            f.write('[scummvm]\nlastselectedgame=sky\nversioninfo=2026.4.1git\n')
+        for name, data in (('SKY-VM.000', b'a'), ('SKY-VM.001', b'b'), ('queen.s01', b'q')):
+            with open(os.path.join(self.saves, name), 'wb') as f:
+                f.write(data)
+        shutil.rmtree(os.path.dirname(saves.bundle_path(self.LAUNCH)), ignore_errors=True)
+
+    def test_one_games_saves_go_up_as_one_bundle(self):
+        self.assertEqual(saves.game_id(self.CORE), 'sky')
+        found = saves.local_files(self.LAUNCH, [self.CORE], 'sky')
+        self.assertEqual([n for _p, n in found], ['sky.scummvm.zip'])
+        with zipfile.ZipFile(found[0][0]) as z:
+            self.assertEqual(sorted(z.namelist()), ['SKY-VM.000', 'SKY-VM.001'])      # not another game's
+        again = saves.local_files(self.LAUNCH, [self.CORE], 'sky')[0][0]
+        self.assertEqual(md5_file(again), md5_file(found[0][0]))                     # same saves, same bytes
+
+    def test_without_the_game_id_nothing_goes_up(self):
+        self.assertEqual(saves.local_files(self.LAUNCH, [self.CORE]), [])
+
+    def test_a_downloaded_bundle_lands_in_the_save_folder(self):
+        bundle = saves.local_files(self.LAUNCH, [self.CORE], 'sky')[0][0]
+        for name in ('SKY-VM.000', 'SKY-VM.001'):
+            os.remove(os.path.join(self.saves, name))
+        self.assertEqual(saves.target(self.LAUNCH, [self.CORE]), bundle)
+        saves._unbundle(bundle, self.CORE)
+        with open(os.path.join(self.saves, 'SKY-VM.001'), 'rb') as f:
+            self.assertEqual(f.read(), b'b')
+
+    def test_the_game_played_is_remembered(self):
+        kodi.write_json(cache.marker_path(31), {'rom_id': 31, 'files': [self.LAUNCH], 'core': self.CORE})
+        self.addCleanup(cache.remove, 31)
+        saves.note_game_id(31)
+        self.assertEqual(cache.marker(31)['scummvm_id'], 'sky')
 
 
 if __name__ == '__main__':

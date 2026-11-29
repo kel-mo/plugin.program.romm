@@ -3,6 +3,8 @@
 import os
 import re
 import shutil
+import time
+import zipfile
 from datetime import datetime, timezone
 
 import xbmcvfs
@@ -18,6 +20,8 @@ STATE_FILE = kodi.profile_file('saves_state.json')
 GAMES_DIR = 'special://profile/games'
 KODI_SAVE = 'savedata.srm'
 RC1_SAVESTATES = ('special://profile/Savestates/', 'special://masterprofile/Savestates/')
+BUNDLE = '.scummvm.zip'                               # a ScummVM game's save files, carried as one
+SAVE_PREFIX = {'sky': 'SKY-VM.'}                      # engines that don't name saves after the game id
 
 _table = None
 
@@ -100,6 +104,68 @@ def core_dir(core_id):
     return xbmcvfs.translatePath('special://profile/addon_data/{}/save/'.format(core_id))
 
 
+def game_id(core_id):
+    """The game ScummVM ran last, as scummvm.ini in its system folder records it."""
+    ini = os.path.join(os.path.dirname(os.path.normpath(core_dir(core_id))), 'resources', 'system', 'scummvm.ini')
+    try:
+        with open(ini, encoding='utf-8', errors='replace') as f:
+            for line in f:
+                key, _, value = line.partition('=')
+                if key.strip() == 'lastselectedgame' and value.strip():
+                    return value.strip()
+    except OSError:
+        pass
+    return None
+
+
+def bundle_path(launch_path):
+    stem = os.path.splitext(os.path.basename(launch_path))[0]
+    return kodi.profile_file(os.path.join('save_bundles', stem + BUNDLE))
+
+
+def _bundle(core_id, gid, launch_path):
+    """Zip the game's save files, the same bytes for the same saves; its time is the newest save's."""
+    base = core_dir(core_id)
+    prefix = SAVE_PREFIX.get(gid, gid + '.').lower()
+    try:
+        names = sorted(n for n in os.listdir(base) if n.lower().startswith(prefix)
+                       and os.path.isfile(os.path.join(base, n)))
+    except OSError:
+        return None
+    if not names:
+        return None
+    dest = bundle_path(launch_path)
+    kodi.ensure_dir(os.path.dirname(dest))
+    with zipfile.ZipFile(dest + '.part', 'w', zipfile.ZIP_DEFLATED) as z:
+        for n in names:
+            path = os.path.join(base, n)
+            info = zipfile.ZipInfo(n, time.localtime(os.path.getmtime(path))[:6])
+            info.compress_type = zipfile.ZIP_DEFLATED
+            with open(path, 'rb') as f:
+                z.writestr(info, f.read())
+    os.replace(dest + '.part', dest)
+    newest = max(os.path.getmtime(os.path.join(base, n)) for n in names)
+    os.utime(dest, (newest, newest))
+    return dest
+
+
+def _unbundle(bundle, core_id):
+    """Put a downloaded bundle's save files where ScummVM reads them."""
+    base = core_dir(core_id)
+    kodi.ensure_dir(base)
+    with zipfile.ZipFile(bundle) as z:
+        for info in z.infolist():
+            name = os.path.basename(info.filename)
+            if not name or info.is_dir():
+                continue
+            dest = os.path.join(base, name)
+            with open(dest + '.part', 'wb') as f:
+                f.write(z.read(info))
+            os.replace(dest + '.part', dest)
+            stamp = time.mktime(info.date_time + (0, 0, -1))
+            os.utime(dest, (stamp, stamp))
+
+
 def _exts(core_id):
     ext = (core_entry(core_id) or {}).get('ext')
     return ((ext,) if ext and ext not in EXTS else ()) + EXTS
@@ -129,8 +195,9 @@ def launch_file(rom):
     return cache.pick_launch_file(files, cores.extensions(cores.rom_platform(rom))) if files else None
 
 
-def local_files(launch_path, core_ids):
-    """Existing save files for a launch file: [(path, upload name)], Kodi's own first."""
+def local_files(launch_path, core_ids, gid=None):
+    """Existing save files for a launch file: [(path, upload name)], Kodi's own first.
+    gid: ScummVM's id for the game, whose save files go up as one bundle."""
     name = os.path.basename(launch_path)
     stem = os.path.splitext(name)[0]
     out = []
@@ -138,6 +205,11 @@ def local_files(launch_path, core_ids):
     if os.path.isfile(path):
         out.append((path, stem + '.srm'))              # raw SRAM, same bytes as RetroArch .srm
     for core_id in core_ids:
+        if (core_entry(core_id) or {}).get('bundle'):
+            path = gid and _bundle(core_id, gid, launch_path)
+            if path:
+                out.append((path, stem + BUNDLE))
+            continue
         if (core_entry(core_id) or {}).get('multi'):
             kodi.debug('saves: {} keeps folder saves, skipped'.format(core_id))
             continue
@@ -161,6 +233,8 @@ def target(launch_path, core_ids):
             base = core_dir(core_id)
             found = [e for e in _exts(core_id) if os.path.isfile(os.path.join(base, stem + '.' + e))]
             entry = {'mode': 'core', 'ext': found[0]} if found else {'mode': 'kodi'}
+        if entry.get('bundle'):
+            return bundle_path(launch_path)
         if entry.get('multi') or entry.get('mode') == 'none':
             continue
         if entry.get('mode') == 'core':
@@ -241,6 +315,8 @@ def _download(client, op, dest, device_id, session_id):
     ts = _ts(op.get('server_updated_at'))
     if ts:
         os.utime(dest, (ts, ts))
+    if dest.endswith(BUNDLE):
+        _unbundle(dest, next(c for c, e in (_table or {}).items() if isinstance(e, dict) and e.get('bundle')))
     client.confirm_save_downloaded(op['save_id'], device_id)
     return True
 
@@ -255,7 +331,29 @@ def _server_wins(op, local_path):
     return server_ts is None or os.path.getmtime(local_path) <= server_ts
 
 
-def sync_rom(client, rom, device_id, direction, progress=None, *, launch_path=None, installed=None):
+def note_game_id(rom_id, core_id=None):
+    """Straight after a ScummVM game: remember which one it was, read from scummvm.ini."""
+    marker = cache.marker(rom_id)
+    core_id = core_id or (marker or {}).get('core')
+    if not marker or not (core_entry(core_id) or {}).get('bundle'):
+        return
+    gid = game_id(core_id)
+    if gid and gid != marker.get('scummvm_id'):
+        marker['scummvm_id'] = gid
+        kodi.write_json(cache.marker_path(rom_id), marker)
+
+
+def _game_id(rom_id, core_ids, just_played):
+    core_id = next((c for c in core_ids if (core_entry(c) or {}).get('bundle')), None)
+    if not core_id:
+        return None
+    if just_played:
+        note_game_id(rom_id, core_id)
+    return (cache.marker(rom_id) or {}).get('scummvm_id')
+
+
+def sync_rom(client, rom, device_id, direction, progress=None, *, launch_path=None, installed=None,
+             just_played=False):
     """Negotiate and apply save operations for one ROM.
 
     rom: DetailedRomSchema dict (needs id, fs_name, platform_slug, platform_fs_slug).
@@ -273,7 +371,7 @@ def sync_rom(client, rom, device_id, direction, progress=None, *, launch_path=No
     if progress:
         progress('{}: {}'.format(kodi.L(30720), title))
     core_ids = launched_first(rid, cores.candidates(cores.rom_platform(rom), installed))
-    found = local_files(launch_path, core_ids)
+    found = local_files(launch_path, core_ids, _game_id(rid, core_ids, just_played))
     usable = [(p, n) for p, n in found if os.path.getsize(p)]
     local = max(usable, key=lambda f: os.path.getmtime(f[0])) if usable else None
     if len(usable) > 1:
