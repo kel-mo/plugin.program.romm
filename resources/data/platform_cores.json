@@ -12,6 +12,26 @@
         "iso"
       ]
     },
+    "3ds": {
+      "name": "Nintendo 3DS",
+      "cores": [
+        "game.libretro.azahar"
+      ],
+      "extensions": [
+        "3ds",
+        "3dsx",
+        "app",
+        "axf",
+        "bcci",
+        "bcxi",
+        "cci",
+        "cxi",
+        "elf",
+        "z3dsx",
+        "zcci",
+        "zcxi"
+      ]
+    },
     "64dd": {
       "name": "Nintendo 64DD",
       "cores": [
@@ -1683,9 +1703,11 @@
     "msdos": "dos",
     "msx1": "msx",
     "msx2+": "msx2plus",
+    "n3ds": "3ds",
     "naomigd": "naomi",
     "neogeo": "neogeoaes",
     "neogeocd": "neo-geo-cd",
+    "new-nintendo-3ds": "3ds",
     "ngp": "neo-geo-pocket",
     "ngpc": "neo-geo-pocket-color",
     "nintendo-64": "n64",

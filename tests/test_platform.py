@@ -17,6 +17,11 @@ class PlatformKey(unittest.TestCase):
                                                         'game.libretro.mame2010', 'game.libretro.mame2000'])
         self.assertEqual(cores.platform_key('arcade', 'mame'), 'arcade')
 
+    def test_3ds_maps_to_azahar(self):
+        for slug in ('3ds', 'n3ds', 'new-nintendo-3ds'):
+            self.assertEqual(cores.mapped_cores(slug), ['game.libretro.azahar'])
+        self.assertIn('cci', cores.extensions('3ds'))
+
     def test_folder_alias(self):
         self.assertEqual(cores.platform_key('dc', 'dreamcast'), 'dc')
 
