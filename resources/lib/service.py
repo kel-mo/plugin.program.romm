@@ -1,19 +1,24 @@
 # -*- coding: utf-8 -*-
 """Background service: tracks RetroPlayer playback of cached games for play sessions and
 save sync, makes game backdrops, and draws the tiles each day."""
+import os
 import threading
+import time
 import traceback
 from collections import deque
 
 import xbmc
 
 from . import auth, cache, device, fanart, kodi, tiles
-from .api import ApiError, RommClient
+from .api import ApiError, AuthError, RommClient
 from .sessions import SERVICE_TIMEOUT, PlayTracker
 
 TILE_START = 30                          # seconds after start before drawing tiles, so Kodi settles first
 TILE_CHECK = 60                          # seconds between checks for a new day or the setting turned on
 TILE_RETRY = 900                         # seconds to wait after the server gave no pictures
+PENDING_FILE = kodi.profile_file('saves_pending.json')
+RETRY_AFTER = (60, 120, 300, 600)       # seconds before each retry of a save sync RomM didn't answer
+GIVE_UP = 30 * 60                       # unreachable this long: say the sync failed
 
 
 class GamePlayer(xbmc.Player):
@@ -56,24 +61,71 @@ class GamePlayer(xbmc.Player):
         self._stopped()
 
 
-def push_saves(rom_id):
+def _busy(e):
+    """RomM didn't answer, or failed on its side: worth another go later, unlike a refused request."""
+    return not isinstance(e, AuthError) and (e.status is None or e.status >= 500)
+
+
+def _hold(rom_id, pending):
+    held = pending.setdefault(str(rom_id), {'since': time.time(), 'tries': 0})
+    held['next'] = time.time() + RETRY_AFTER[min(held['tries'], len(RETRY_AFTER) - 1)]
+    held['tries'] += 1
+
+
+def _keep(pending):
+    if pending:
+        kodi.write_json(PENDING_FILE, pending)
+    elif os.path.exists(PENDING_FILE):
+        os.remove(PENDING_FILE)
+
+
+def push_saves(rom_id, just_played=True):
+    """Sync a game's saves after playback; when RomM is busy or unreachable, retry later without a fuss."""
     from . import saves
-    saves.note_game_id(rom_id)
+    if just_played:
+        saves.note_game_id(rom_id)                      # before the network: a retry needs it too
+    pending = kodi.read_json(PENDING_FILE) or {}
     client = RommClient(timeout=SERVICE_TIMEOUT)
     try:
         rom = client.rom(rom_id)
         uploaded, downloaded = device.with_device(
             client, lambda device_id: saves.sync_rom(client, rom=rom, device_id=device_id, direction='push',
-                                                      just_played=True))
+                                                      just_played=just_played))
     except ApiError as e:
-        kodi.log('save sync for rom {} failed: {}'.format(rom_id, e), xbmc.LOGWARNING)
-        kodi.error(kodi.L(30722))
-        return
+        if _busy(e):
+            kodi.log('save sync for rom {} will be retried: {}'.format(rom_id, e), xbmc.LOGWARNING)
+            _hold(rom_id, pending)
+        else:
+            kodi.log('save sync for rom {} failed: {}'.format(rom_id, e), xbmc.LOGWARNING)
+            kodi.error(kodi.L(30722))
+            pending.pop(str(rom_id), None)
+        _keep(pending)
+        return False
     except Exception:
         kodi.log('save sync for rom {} failed: {}'.format(rom_id, traceback.format_exc()), xbmc.LOGERROR)
-        return
+        return False
+    if pending.pop(str(rom_id), None):
+        _keep(pending)
     if uploaded + downloaded:
         kodi.notify(kodi.L(30721, uploaded, downloaded), time=2500)
+    return True
+
+
+def retry_saves(tracker):
+    """Retry the save syncs RomM didn't answer, then the play sessions waiting with them."""
+    pending = kodi.read_json(PENDING_FILE) or {}
+    now = time.time()
+    for rom_id, held in list(pending.items()):
+        if held.get('next', 0) > now:
+            continue
+        if now - held.get('since', now) > GIVE_UP:
+            kodi.log('save sync for rom {} given up after {} tries'.format(rom_id, held.get('tries')), xbmc.LOGWARNING)
+            pending.pop(rom_id)
+            _keep(pending)
+            kodi.error(kodi.L(30722))
+            continue
+        if push_saves(int(rom_id), just_played=False):
+            tracker.flush()
 
 
 def step(player, tracker):
@@ -92,6 +144,8 @@ def step(player, tracker):
         if played is not None and kodi.setting_bool('sync_saves'):
             push_saves(played)
     tracker.tick()
+    if tracker.rom_id is None and kodi.setting_bool('sync_saves') and os.path.exists(PENDING_FILE):
+        retry_saves(tracker)
 
 
 def draw_tiles():
