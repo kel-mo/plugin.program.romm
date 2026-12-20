@@ -2,7 +2,6 @@
 """Device identity: the RomM device_id this Kodi reports and syncs as."""
 import os
 
-import xbmc
 
 from . import kodi
 from .api import ApiError
@@ -30,7 +29,7 @@ def ensure_device(client):
         except ApiError as e:
             if e.status == 404:
                 raise
-            kodi.log('device update failed: {}'.format(e), xbmc.LOGWARNING)
+            kodi.log('device update failed: {}'.format(e))
     return device_id
 
 

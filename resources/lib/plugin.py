@@ -302,7 +302,7 @@ def sync_now(client):
         uploaded, downloaded = device.with_device(
             client, lambda device_id: saves.sync_all(client, device_id, lambda msg: progress.update(0, msg)))
     except (NotImplementedError, ApiError) as e:
-        kodi.log('save sync failed: {}'.format(e), xbmc.LOGWARNING)
+        kodi.log('save sync failed: {}'.format(e))
         kodi.error(kodi.L(30722))
         return
     finally:
@@ -317,7 +317,7 @@ def run(argv):
     PATH = argv[0] + argv[2]
     params = dict(parse_qsl(argv[2].lstrip('?')))
     action = params.get('action', 'root')
-    kodi.debug('action={} params={}'.format(action, json.dumps(params)))
+    kodi.log('action={} params={}'.format(action, json.dumps(params)))
 
     # actions that need no server
     if action == 'root':
@@ -375,11 +375,11 @@ def run(argv):
         kodi.error(str(e))
         fail(action)
     except ApiError as e:
-        kodi.log('request failed: {}'.format(e), xbmc.LOGERROR)
+        kodi.log('request failed: {}'.format(e))
         kodi.error(str(e))
         fail(action)
     except Exception as e:  # keep Kodi from waiting on a listing that never ends
-        kodi.log(traceback.format_exc(), xbmc.LOGERROR)
+        kodi.log(traceback.format_exc())
         kodi.error(str(e))
         fail(action)
 
@@ -419,5 +419,5 @@ def dispatch(action, params):
     elif action == 'hide':
         props.hide(client, params['rom_id'], params.get('name'))
     else:
-        kodi.log('unknown action {}'.format(action), xbmc.LOGWARNING)
+        kodi.log('unknown action {}'.format(action))
         end(False)

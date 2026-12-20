@@ -31,7 +31,7 @@ def favourite_ids(client):
     try:
         fav = client.favourites()
     except ApiError as e:
-        kodi.log('favourites lookup failed: {}'.format(e), xbmc.LOGWARNING)
+        kodi.log('favourites lookup failed: {}'.format(e))
         return None
     return set(fav.get('rom_ids') or []) if fav else set()
 
@@ -43,7 +43,7 @@ def _apply(change, message):
         kodi.error(kodi.L(30631))
         return
     except ApiError as e:
-        kodi.log('update failed: {}'.format(e), xbmc.LOGWARNING)
+        kodi.log('update failed: {}'.format(e))
         kodi.error(str(e))
         return
     kodi.notify(kodi.L(message))

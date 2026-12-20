@@ -39,7 +39,7 @@ def platform_icon(client, platform):
     try:
         data = client.request('GET', '/assets/platforms/{}.ico'.format(slug), auth=False, raw=True)
     except ApiError as e:
-        kodi.debug('no platform icon for {}: {}'.format(slug, e))
+        kodi.log('no platform icon for {}: {}'.format(slug, e))
         if e.status != 404:
             return fallback
         data = b''

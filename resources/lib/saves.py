@@ -211,7 +211,7 @@ def local_files(launch_path, core_ids, gid=None):
                 out.append((path, stem + BUNDLE))
             continue
         if (core_entry(core_id) or {}).get('multi'):
-            kodi.debug('saves: {} keeps folder saves, skipped'.format(core_id))
+            kodi.log('saves: {} keeps folder saves, skipped'.format(core_id))
             continue
         base = core_dir(core_id)
         for ext in _exts(core_id):
@@ -364,7 +364,7 @@ def sync_rom(client, rom, device_id, direction, progress=None, *, launch_path=No
     rid = rom['id']
     launch_path = launch_path or launch_file(rom)
     if not launch_path:
-        kodi.debug('saves: rom {} is not cached, nothing to sync'.format(rid))
+        kodi.log('saves: rom {} is not cached, nothing to sync'.format(rid))
         return 0, 0
     title = rom.get('name') or rom.get('fs_name') or str(rid)
     carry_rc1_save(launch_path)

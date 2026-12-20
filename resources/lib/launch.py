@@ -4,7 +4,6 @@ import datetime
 import os
 import traceback
 
-import xbmc
 import xbmcgui
 import xbmcplugin
 
@@ -148,7 +147,7 @@ def _pull_saves(rom, client, progress, launch_path, installed):
         saves.sync_rom(client, rom, device.ensure_device(client), 'pull', progress=progress.text,
                        launch_path=launch_path, installed=installed)
     except Exception as e:  # never block a launch on save sync
-        kodi.log('save sync before launch failed: {}'.format(e), xbmc.LOGWARNING)
+        kodi.log('save sync before launch failed: {}'.format(e))
 
 
 def resolve(handle, rom_id):
@@ -185,7 +184,7 @@ def resolve(handle, rom_id):
         else:
             _fail(handle, progress, None)
     except Exception as e:  # disk, archive or unexpected server data; never leave Kodi waiting
-        kodi.log(traceback.format_exc(), xbmc.LOGERROR)
+        kodi.log(traceback.format_exc())
         _fail(handle, progress, str(e), kodi.L(30610))
 
 
@@ -202,7 +201,7 @@ def download_only(rom_id):
         if progress:
             progress.close()
         if str(e) != 'cancelled':
-            kodi.log(traceback.format_exc(), xbmc.LOGERROR)
+            kodi.log(traceback.format_exc())
             kodi.error(str(e), kodi.L(30610))
 
 

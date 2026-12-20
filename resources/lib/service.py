@@ -40,7 +40,7 @@ class GamePlayer(xbmc.Player):
             if rom_id is not None:
                 self.events.append(('start', rom_id))
         except Exception:
-            kodi.log(traceback.format_exc(), xbmc.LOGERROR)
+            kodi.log(traceback.format_exc())
 
     def _stopped(self):
         self.events.append(('stop', None))
@@ -93,16 +93,16 @@ def push_saves(rom_id, just_played=True):
                                                       just_played=just_played))
     except ApiError as e:
         if _busy(e):
-            kodi.log('save sync for rom {} will be retried: {}'.format(rom_id, e), xbmc.LOGWARNING)
+            kodi.log('save sync for rom {} will be retried: {}'.format(rom_id, e))
             _hold(rom_id, pending)
         else:
-            kodi.log('save sync for rom {} failed: {}'.format(rom_id, e), xbmc.LOGWARNING)
+            kodi.log('save sync for rom {} failed: {}'.format(rom_id, e))
             kodi.error(kodi.L(30722))
             pending.pop(str(rom_id), None)
         _keep(pending)
         return False
     except Exception:
-        kodi.log('save sync for rom {} failed: {}'.format(rom_id, traceback.format_exc()), xbmc.LOGERROR)
+        kodi.log('save sync for rom {} failed: {}'.format(rom_id, traceback.format_exc()))
         return False
     if pending.pop(str(rom_id), None):
         _keep(pending)
@@ -119,7 +119,7 @@ def retry_saves(tracker):
         if held.get('next', 0) > now:
             continue
         if now - held.get('since', now) > GIVE_UP:
-            kodi.log('save sync for rom {} given up after {} tries'.format(rom_id, held.get('tries')), xbmc.LOGWARNING)
+            kodi.log('save sync for rom {} given up after {} tries'.format(rom_id, held.get('tries')))
             pending.pop(rom_id)
             _keep(pending)
             kodi.error(kodi.L(30722))
@@ -160,7 +160,7 @@ def draw_tiles():
                 if not tiles.refresh(RommClient(url, token, timeout=SERVICE_TIMEOUT), monitor):
                     wait = TILE_RETRY
             except Exception:                       # never take the service down with it
-                kodi.log('tiles failed: {}'.format(traceback.format_exc()), xbmc.LOGWARNING)
+                kodi.log('tiles failed: {}'.format(traceback.format_exc()))
                 wait = TILE_RETRY
 
 
@@ -177,13 +177,13 @@ def run():
         try:
             step(player, tracker)
         except Exception:
-            kodi.log(traceback.format_exc(), xbmc.LOGERROR)
+            kodi.log(traceback.format_exc())
     # Kodi is shutting down: no network from here on, only queue the open session to disk.
     # Pending uploads flush after the next game; the server-side heartbeat expires by itself.
     try:
         tracker.stop(network=False)
     except Exception:
-        kodi.log(traceback.format_exc(), xbmc.LOGERROR)
+        kodi.log(traceback.format_exc())
     drawer.join(SERVICE_TIMEOUT)
     maker.join(SERVICE_TIMEOUT)
 

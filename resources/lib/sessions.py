@@ -4,7 +4,6 @@ import time
 import traceback
 from datetime import datetime, timezone
 
-import xbmc
 
 from . import device, kodi
 from .api import ApiError, RommClient
@@ -52,9 +51,9 @@ class PlayTracker:
         try:
             return device.with_device(client, lambda device_id: fn(client, device_id))
         except ApiError as e:
-            kodi.log('{} failed: {}'.format(what, e), xbmc.LOGWARNING)
+            kodi.log('{} failed: {}'.format(what, e))
         except Exception:
-            kodi.log('{} failed: {}'.format(what, traceback.format_exc()), xbmc.LOGERROR)
+            kodi.log('{} failed: {}'.format(what, traceback.format_exc()))
         return FAILED
 
     def start(self, rom_id):
@@ -116,7 +115,7 @@ class PlayTracker:
                 s['attempts'] = s.get('attempts', 0) + 1
                 if s['attempts'] >= MAX_ATTEMPTS:
                     kodi.log('dropping play session {} after {} attempts: {}'.format(
-                        s, s['attempts'], r.get('detail')), xbmc.LOGWARNING)
+                        s, s['attempts'], r.get('detail')))
                 else:
                     keep.append(s)
         self.queue = keep

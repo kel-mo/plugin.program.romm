@@ -93,7 +93,7 @@ def serve(monitor):
             else:
                 kodi.log('backdrops: made {}'.format(made))
         except Exception:                               # never take the service down with it
-            kodi.log('backdrops failed: {}'.format(traceback.format_exc()), xbmc.LOGWARNING)
+            kodi.log('backdrops failed: {}'.format(traceback.format_exc()))
 
 
 def queued():
@@ -151,7 +151,7 @@ def make(client, shot, ratio, style):
         os.replace(dest + '.tmp', dest)
         return True
     except (ApiError, OSError, ValueError) as e:        # PIL raises OSError for unreadable pictures
-        kodi.debug('backdrop for {}: {}'.format(shot, e))
+        kodi.log('backdrop for {}: {}'.format(shot, e))
         return False
 
 

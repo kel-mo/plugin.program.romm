@@ -25,7 +25,7 @@ def _store(client, payload):
         try:
             device.ensure_device(client)
         except ApiError as e:
-            kodi.log('device registration failed: {}'.format(e), xbmc.LOGWARNING)
+            kodi.log('device registration failed: {}'.format(e))
     kodi.notify(kodi.L(30604, client.base_url))
 
 
