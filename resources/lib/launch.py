@@ -110,6 +110,17 @@ def remember(rom_id, launch_path, pinned, candidates):
                           pinned)
 
 
+def ask_sync():
+    """Once, as BIOS files and saves go outside RomM's own folder: no turns both off."""
+    if kodi.setting_bool('sync_asked'):
+        return
+    on = kodi.setting_bool('sync_bios') or kodi.setting_bool('sync_saves')
+    if on and not xbmcgui.Dialog().yesno(kodi.ADDON_NAME, kodi.L(30725)):
+        kodi.set_setting_bool('sync_bios', False)
+        kodi.set_setting_bool('sync_saves', False)
+    kodi.set_setting_bool('sync_asked', True)
+
+
 def prepare(rom, client, progress, want_play=True):
     """Download, extract, mirror BIOS. Returns (launch_path, game_client or None)."""
     slug = cores.rom_platform(rom)
@@ -160,6 +171,7 @@ def resolve(handle, rom_id):
         if not cores.candidates(slug) and not cores.offer_install(slug, rom.get('platform_display_name') or slug):
             xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
             return
+        ask_sync()
         progress = Progress(kodi.L(30608, rom.get('name') or ''))
         launch_path, game_client = prepare(rom, client, progress)
         progress.close()
@@ -193,6 +205,7 @@ def download_only(rom_id):
     progress = None
     try:
         rom = client.rom(rom_id)
+        ask_sync()
         progress = Progress(kodi.L(30608, rom.get('name') or ''))
         prepare(rom, client, progress, want_play=False)
         progress.close()

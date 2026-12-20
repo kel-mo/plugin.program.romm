@@ -23,4 +23,5 @@ class Addon:
     def getSettingBool(self, k): return self.settings.get(k, 'false') == 'true'
     def getSettingInt(self, k): return int(self.settings.get(k) or 0)
     def setSetting(self, k, v): self.settings[k] = v
+    def setSettingBool(self, k, v): self.settings[k] = 'true' if v else 'false'
     def openSettings(self): pass

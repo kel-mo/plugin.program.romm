@@ -586,3 +586,7 @@ msgctxt "#30724"
 msgid "Registered with RomM as {0}"
 msgstr ""
 
+msgctxt "#30725"
+msgid "Allow RomM to copy BIOS files into the emulators' folders and sync in-game saves in Kodi's save folders? You can change this later in the settings."
+msgstr ""
+

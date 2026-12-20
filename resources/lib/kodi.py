@@ -44,6 +44,10 @@ def set_setting(key, value):
     ADDON.setSetting(key, str(value) if value is not None else '')
 
 
+def set_setting_bool(key, value):
+    ADDON.setSettingBool(key, value)
+
+
 def log(msg):
     xbmc.log('[{}] {}'.format(ADDON_ID, msg), xbmc.LOGDEBUG)
 

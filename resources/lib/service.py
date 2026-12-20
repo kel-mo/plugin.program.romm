@@ -8,6 +8,7 @@ import traceback
 from collections import deque
 
 import xbmc
+import xbmcaddon
 
 from . import auth, cache, device, fanart, kodi, tiles
 from .api import ApiError, AuthError, RommClient
@@ -19,6 +20,12 @@ TILE_RETRY = 900                         # seconds to wait after the server gave
 PENDING_FILE = kodi.profile_file('saves_pending.json')
 RETRY_AFTER = (60, 120, 300, 600)       # seconds before each retry of a save sync RomM didn't answer
 GIVE_UP = 30 * 60                       # unreachable this long: say the sync failed
+
+
+class Monitor(xbmc.Monitor):
+    def onSettingsChanged(self):
+        """Kodi reloads only the first Addon object of an id, maybe not ours."""
+        kodi.ADDON = xbmcaddon.Addon()
 
 
 class GamePlayer(xbmc.Player):
@@ -118,6 +125,8 @@ def retry_saves(tracker):
     for rom_id, held in list(pending.items()):
         if held.get('next', 0) > now:
             continue
+        if not syncs_saves():
+            return
         if now - held.get('since', now) > GIVE_UP:
             kodi.log('save sync for rom {} given up after {} tries'.format(rom_id, held.get('tries')))
             pending.pop(rom_id)
@@ -126,6 +135,11 @@ def retry_saves(tracker):
             continue
         if push_saves(int(rom_id), just_played=False):
             tracker.flush()
+
+
+def syncs_saves():
+    """Nothing syncs before the user was asked."""
+    return kodi.setting_bool('sync_asked') and kodi.setting_bool('sync_saves')
 
 
 def step(player, tracker):
@@ -141,10 +155,10 @@ def step(player, tracker):
             continue
         played = tracker.rom_id
         tracker.stop()
-        if played is not None and kodi.setting_bool('sync_saves'):
+        if played is not None and syncs_saves():
             push_saves(played)
     tracker.tick()
-    if tracker.rom_id is None and kodi.setting_bool('sync_saves') and os.path.exists(PENDING_FILE):
+    if tracker.rom_id is None and os.path.exists(PENDING_FILE):
         retry_saves(tracker)
 
 
@@ -165,7 +179,7 @@ def draw_tiles():
 
 
 def run():
-    monitor = xbmc.Monitor()
+    monitor = Monitor()
     player = GamePlayer()
     tracker = PlayTracker()
     drawer = threading.Thread(target=draw_tiles, daemon=True)

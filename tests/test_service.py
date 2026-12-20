@@ -4,6 +4,7 @@ import unittest
 from unittest import mock
 
 import support
+import xbmcaddon
 import xbmcgui
 
 from resources.lib import kodi, service
@@ -24,6 +25,9 @@ class RetrySaves(unittest.TestCase):
     def setUp(self):
         self.addCleanup(lambda: os.path.exists(service.PENDING_FILE) and os.remove(service.PENDING_FILE))
         del xbmcgui.LOG[:]
+        patcher = mock.patch.dict(xbmcaddon.SETTINGS, {'sync_asked': 'true', 'sync_saves': 'true'})
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def sync(self, result):
         def with_device(client, fn):
@@ -76,6 +80,14 @@ class RetrySaves(unittest.TestCase):
         service.retry_saves(Tracker())
         self.assertIn(('notify', kodi.L(30722)), xbmcgui.LOG)
         self.assertFalse(os.path.exists(service.PENDING_FILE))
+
+    def test_held_while_sync_is_off(self):
+        xbmcaddon.SETTINGS['sync_saves'] = 'false'
+        since = time.time() - service.GIVE_UP - 1
+        kodi.write_json(service.PENDING_FILE, {'5': {'since': since, 'tries': 6, 'next': 0}})
+        service.retry_saves(Tracker())
+        self.assertEqual(xbmcgui.LOG, [])
+        self.assertIn('5', self.pending())
 
 
 if __name__ == '__main__':

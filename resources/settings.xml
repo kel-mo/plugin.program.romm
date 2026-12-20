@@ -79,6 +79,12 @@
           </control>
           <visible>false</visible>
         </setting>
+        <setting id="sync_asked" type="boolean" label="" help="">
+          <level>4</level>
+          <default>false</default>
+          <control type="toggle"/>
+          <visible>false</visible>
+        </setting>
       </group>
     </category>
     <category id="playback" label="30200" help="">
