@@ -22,6 +22,10 @@ class PlatformKey(unittest.TestCase):
             self.assertEqual(cores.mapped_cores(slug), ['game.libretro.azahar'])
         self.assertIn('cci', cores.extensions('3ds'))
 
+    def test_xbox_maps_to_xemu(self):
+        self.assertEqual(cores.mapped_cores('xbox'), ['game.libretro.xemu'])
+        self.assertIn('iso', cores.extensions('xbox'))
+
     def test_folder_alias(self):
         self.assertEqual(cores.platform_key('dc', 'dreamcast'), 'dc')
 

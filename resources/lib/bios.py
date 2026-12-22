@@ -73,7 +73,8 @@ def mirror(client, platform, core_ids, progress=None):
             client.download(client.firmware_url(fw), src, size)
         for core_id in core_ids:
             dest = cache.safe_join(system_dir(core_id), target_name(core_id, fw['file_name']))
-            if os.path.exists(dest) and os.path.getsize(dest) == os.path.getsize(src):
+            if os.path.exists(dest) and (fw['file_name'].lower() in (core_entry(core_id).get('keep') or [])
+                                         or os.path.getsize(dest) == os.path.getsize(src)):
                 continue
             kodi.ensure_dir(os.path.dirname(dest))
             shutil.copy2(src, dest)

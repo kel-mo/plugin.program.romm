@@ -47,6 +47,30 @@ class UnknownSize(unittest.TestCase):
 
 
 
+class XboxHardDisk(unittest.TestCase):
+    def test_only_the_bios_is_replaced(self):
+        for disk in ('xbox_hdd.qcow2', 'XBOX_HDD.QCOW2'):
+            with self.subTest(disk):
+                self.replace(disk)
+
+    def replace(self, disk):
+        root = support.scratch(disk)
+        self.addCleanup(setattr, bios, 'system_dir', bios.system_dir)
+        bios.system_dir = lambda core_id: root
+        server = support.Server()
+        self.addCleanup(server.close)
+        server.reply = support.ok(b'N' * 20)
+        client = Client(server, [{'id': i, 'file_name': n, 'file_size_bytes': 20}
+                                 for i, n in enumerate(('mcpx_1.0.bin', disk))])
+        platform = {'id': 10, 'slug': disk}
+        self.assertEqual(bios.mirror(client, platform, ['game.libretro.xemu']), 2)
+        for name in ('mcpx_1.0.bin', 'xbox_hdd.qcow2'):
+            with open(os.path.join(root, 'xemu', name), 'wb') as f:
+                f.write(b'S' * 30)
+        self.assertEqual(bios.mirror(client, platform, ['game.libretro.xemu']), 1)
+        self.assertEqual(os.path.getsize(os.path.join(root, 'xemu', 'xbox_hdd.qcow2')), 30)
+
+
 class SharedFolder(unittest.TestCase):
     def setUp(self):
         self.shared = support.scratch('shared-system')

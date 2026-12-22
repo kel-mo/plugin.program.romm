@@ -338,6 +338,10 @@
     "ext": "srm",
     "mode": "kodi"
   },
+  "game.libretro.xemu": {
+    "mode": "core",
+    "multi": true
+  },
   "game.libretro.yabasanshiro": {
     "mode": "core",
     "multi": true
