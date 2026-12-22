@@ -36,6 +36,11 @@ class PlatformKey(unittest.TestCase):
             self.assertEqual(cores.mapped_cores(slug), ['game.libretro.vita3k'])
         self.assertEqual(cores.extensions('psvita'), {'bin', 'pkg', 'vpk', 'zip'})
 
+    def test_eduke32_maps_to_eduke32(self):
+        for slug in ('dos', 'eduke32'):
+            self.assertEqual(cores.mapped_cores(cores.platform_key(slug, 'eduke32')), ['game.libretro.eduke32'])
+        self.assertIn('grp', cores.extensions('eduke32'))
+
     def test_folder_alias(self):
         self.assertEqual(cores.platform_key('dc', 'dreamcast'), 'dc')
 

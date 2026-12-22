@@ -571,6 +571,19 @@
       ],
       "keep_archives": true
     },
+    "eduke32": {
+      "name": "Duke Nukem 3D",
+      "cores": [
+        "game.libretro.eduke32"
+      ],
+      "extensions": [
+        "con",
+        "grp",
+        "pk3",
+        "pk4",
+        "zip"
+      ]
+    },
     "fairchild-channel-f": {
       "name": "Fairchild Channel F",
       "cores": [

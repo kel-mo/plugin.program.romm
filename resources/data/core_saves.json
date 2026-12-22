@@ -110,6 +110,10 @@
     "multi": true,
     "writes_content": true
   },
+  "game.libretro.eduke32": {
+    "mode": "core",
+    "multi": true
+  },
   "game.libretro.fbneo": {
     "mode": "core",
     "multi": true
