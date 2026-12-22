@@ -745,6 +745,11 @@
     "optional": [],
     "required": []
   },
+  "game.libretro.supermodel": {
+    "_source": "libretro/Libretro-Supermodel@9b4aece:Src/OSD/libretro/libretro.cpp",
+    "optional": [],
+    "required": []
+  },
   "game.libretro.swanstation": {
     "_source": "grout:swanstation_libretro",
     "optional": [

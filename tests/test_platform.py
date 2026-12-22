@@ -22,6 +22,11 @@ class PlatformKey(unittest.TestCase):
             self.assertEqual(cores.mapped_cores(slug), ['game.libretro.azahar'])
         self.assertIn('cci', cores.extensions('3ds'))
 
+    def test_model3_folder_filed_as_arcade(self):
+        for slug in ('arcade', 'model3'):
+            self.assertEqual(cores.mapped_cores(cores.platform_key(slug, 'model3')), ['game.libretro.supermodel'])
+        self.assertEqual(cores.extensions('model3'), {'zip'})
+
     def test_xbox_maps_to_xemu(self):
         self.assertEqual(cores.mapped_cores('xbox'), ['game.libretro.xemu'])
         self.assertIn('iso', cores.extensions('xbox'))

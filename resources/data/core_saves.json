@@ -279,6 +279,10 @@
     "ext": "srm",
     "mode": "kodi"
   },
+  "game.libretro.supermodel": {
+    "ext": "srm",
+    "mode": "kodi"
+  },
   "game.libretro.swanstation": {
     "_unverified": true,
     "ext": "srm",
