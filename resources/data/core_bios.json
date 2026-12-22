@@ -876,6 +876,17 @@
     ],
     "required": []
   },
+  "game.libretro.vita3k": {
+    "_source": "WizzardSK/vita3k-libretro@645af91:vita3k/libretro/libretro_installer.cpp",
+    "optional": [
+      "PSP2UPDAT_FONT.PUP",
+      "PSP2UPDAT_PREINST.PUP"
+    ],
+    "required": [
+      "PSP2UPDAT.PUP"
+    ],
+    "subdir": "vita3k/"
+  },
   "game.libretro.xemu": {
     "_source": "WizzardSK/xemu-libretro@faefb7d:ui/libretro.c",
     "keep": [

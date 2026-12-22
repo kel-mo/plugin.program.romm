@@ -71,6 +71,13 @@ class XboxHardDisk(unittest.TestCase):
         self.assertEqual(os.path.getsize(os.path.join(root, 'xemu', 'xbox_hdd.qcow2')), 30)
 
 
+class VitaFirmware(unittest.TestCase):
+    def test_every_part_lands_in_the_cores_folder(self):
+        for name in ('psp2updat.pup', 'preinst.pup', 'PSP2UPDAT_FONT.PUP'):
+            target = bios.target_name('game.libretro.vita3k', name)
+            self.assertEqual((os.path.dirname(target), target.lower()), ('vita3k', 'vita3k/' + name.lower()))
+
+
 class SharedFolder(unittest.TestCase):
     def setUp(self):
         self.shared = support.scratch('shared-system')

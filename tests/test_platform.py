@@ -31,6 +31,11 @@ class PlatformKey(unittest.TestCase):
         self.assertEqual(cores.mapped_cores('xbox'), ['game.libretro.xemu'])
         self.assertIn('iso', cores.extensions('xbox'))
 
+    def test_vita_maps_to_vita3k(self):
+        for slug in ('psvita', 'ps-vita'):
+            self.assertEqual(cores.mapped_cores(slug), ['game.libretro.vita3k'])
+        self.assertEqual(cores.extensions('psvita'), {'bin', 'pkg', 'vpk', 'zip'})
+
     def test_folder_alias(self):
         self.assertEqual(cores.platform_key('dc', 'dreamcast'), 'dc')
 

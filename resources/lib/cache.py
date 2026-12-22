@@ -20,6 +20,7 @@ ARCHIVE_EXTS = {'zip', '7z'}
 # disc images, which a core that reads zips (Saturn's, for ST-V sets) can't read from one
 DISC_EXTS = {'cue', 'chd', 'iso', 'gdi', 'ccd', 'toc', 'mds', 'cdi', 'pbp', 'm3u', 'cso', 'ciso', 'zso',
              'rvz', 'wbfs', 'gcz'}
+PACKAGE_EXTS = {'pkg', 'vpk'}                            # nor can Vita3K read these from one
 CHUNK = 4 << 20
 SKIP_CATEGORIES = {'manual', 'walkthrough', 'patch', 'cheat', 'soundtrack', 'screenshot'}
 
@@ -226,7 +227,7 @@ def extract_if_needed(local_files, supported_exts, progress=None, keep_archives=
         return local_files
     zipped = _ext(archive) == 'zip'
     names = _zip_names(archive) if zipped else _vfs_names(archive)
-    if native and not DISC_EXTS & set(map(_ext, names)):
+    if native and (_vita_game(names) or not (DISC_EXTS | PACKAGE_EXTS & supported_exts) & set(map(_ext, names))):
         return local_files
     if not names:
         raise ApiError(kodi.L(30638 if zipped else 30639, os.path.basename(archive)))
@@ -249,6 +250,15 @@ def extract_if_needed(local_files, supported_exts, progress=None, keep_archives=
             marker['files'] = extracted
             kodi.write_json(os.path.join(os.path.dirname(archive), MARKER), marker)
     return extracted or local_files
+
+
+def _vita_game(names):
+    return any(('/' + n).endswith('/sce_sys/param.sfo') for n in names)
+
+
+def _vita_license(path):
+    # Vita3K takes one of 512 bytes under any name
+    return os.path.basename(path).lower() == 'work.bin' or _ext(path) == 'bin' and os.path.getsize(path) == 512
 
 
 def _inside(target, name):
@@ -323,8 +333,10 @@ def pick_launch_file(local_files, supported_exts=None):
     if len(local_files) == 1:
         return local_files[0]
     by_ext = {}
+    vita = 'vpk' in (supported_exts or ())
     for f in local_files:
-        by_ext.setdefault(_ext(f), []).append(f)
+        if not (vita and _vita_license(f)):
+            by_ext.setdefault(_ext(f), []).append(f)
     playlists = not supported_exts or 'm3u' in supported_exts      # PSP, 3DO, PC-FX cores read none
     if playlists and by_ext.get('m3u'):
         return sorted(by_ext['m3u'])[0]

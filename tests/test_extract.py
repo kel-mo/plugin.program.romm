@@ -57,6 +57,14 @@ class Extract(unittest.TestCase):
         self.assertEqual(cache.extract_if_needed([archive], dos, keep_archives=True), [archive])
         self.assertTrue(os.path.exists(archive))
 
+    def test_vita_zip_is_kept_unless_it_wraps_a_package(self):
+        vita = {'bin', 'pkg', 'vpk', 'zip'}
+        dump = self.zip_of('dump.zip', ['PCSE00001/eboot.bin', 'PCSE00001/sce_sys/param.sfo', 'PCSE00001/data.toc'])
+        self.assertEqual(cache.extract_if_needed([dump], vita), [dump])
+        wrapped = self.zip_of('wrapped.zip', ['Game.pkg', 'readme.txt'])
+        out = cache.extract_if_needed([wrapped], vita)
+        self.assertEqual(os.path.basename(cache.pick_launch_file(out, vita)), 'Game.pkg')
+
 
 class ExtractThroughKodi(unittest.TestCase):
     """.7z goes through Kodi's vfs.libarchive; the stub serves <archive>.contents/."""

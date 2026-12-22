@@ -342,6 +342,10 @@
     "ext": "srm",
     "mode": "kodi"
   },
+  "game.libretro.vita3k": {
+    "mode": "core",
+    "multi": true
+  },
   "game.libretro.xemu": {
     "mode": "core",
     "multi": true

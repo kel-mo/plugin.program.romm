@@ -47,6 +47,20 @@ class LaunchFile(unittest.TestCase):
         path = cache.pick_launch_file(files, {'7z', 'bin', 'dat', 'lst', 'zip'})
         self.assertEqual(os.path.basename(path), 'game.lst')
 
+    def test_vita_game_folder_launches_its_eboot(self):
+        files = self.files('Game/data/a.bin', 'Game/eboot.bin', 'Game/sce_sys/package/work.bin', 'Game/update.pkg')
+        path = cache.pick_launch_file(files, {'bin', 'pkg', 'vpk', 'zip'})
+        self.assertEqual(os.path.basename(path), 'eboot.bin')
+
+    def test_vita_package_launches_before_its_license_and_dlc(self):
+        for name, size in (('work.bin', 512), ('work.bin', 1024), ('6488b73b912a753a492e2714e9b38bc7.bin', 512)):
+            with self.subTest(name, size=size):
+                files = self.files('game/dlc/a.pkg', 'game/game.pkg', 'game/' + name)
+                with open(files[2], 'wb') as f:
+                    f.write(b'x' * size)
+                path = cache.pick_launch_file(files, {'bin', 'pkg', 'vpk', 'zip'})
+                self.assertEqual(os.path.basename(path), 'game.pkg')
+
     def test_ps3_disc_folder_launches_its_eboot(self):
         files = self.files('PS3_DISC.SFB', 'PS3_GAME/PKGDIR/a.pkg', 'PS3_GAME/USRDIR/DATA/a.bin',
                            'PS3_GAME/USRDIR/EBOOT.BIN')

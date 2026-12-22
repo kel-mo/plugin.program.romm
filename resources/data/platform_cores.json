@@ -1155,6 +1155,18 @@
         "prx"
       ]
     },
+    "psvita": {
+      "name": "Sony PlayStation Vita",
+      "cores": [
+        "game.libretro.vita3k"
+      ],
+      "extensions": [
+        "bin",
+        "pkg",
+        "vpk",
+        "zip"
+      ]
+    },
     "psx": {
       "name": "Sony PlayStation",
       "cores": [
@@ -1748,6 +1760,7 @@
     "pokemini": "pokemon-mini",
     "prboom": "doom",
     "ps": "psx",
+    "ps-vita": "psvita",
     "ps1": "psx",
     "ps3-psn": "ps3",
     "psone": "psx",
