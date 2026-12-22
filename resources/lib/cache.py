@@ -311,6 +311,11 @@ def _walk(directory):
     return sorted(out)
 
 
+def _launch_order(path):
+    """eboot.bin starts a PS3 or Vita game folder; updates and DLC lie in subfolders."""
+    return os.path.basename(path).lower() != 'eboot.bin', path.count(os.sep), path
+
+
 def pick_launch_file(local_files, supported_exts=None):
     """Choose the file to hand to RetroPlayer, writing an .m3u for multi-disc sets."""
     if not local_files:
@@ -328,7 +333,7 @@ def pick_launch_file(local_files, supported_exts=None):
         return write_m3u(discs)
     for ext in LAUNCH_PRIORITY:
         if by_ext.get(ext) and (not supported_exts or ext in supported_exts):
-            return sorted(by_ext[ext])[0]
+            return min(by_ext[ext], key=_launch_order)
     if supported_exts:
         for f in local_files:
             if _ext(f) in supported_exts:

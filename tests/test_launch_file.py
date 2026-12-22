@@ -47,6 +47,12 @@ class LaunchFile(unittest.TestCase):
         path = cache.pick_launch_file(files, {'7z', 'bin', 'dat', 'lst', 'zip'})
         self.assertEqual(os.path.basename(path), 'game.lst')
 
+    def test_ps3_disc_folder_launches_its_eboot(self):
+        files = self.files('PS3_DISC.SFB', 'PS3_GAME/PKGDIR/a.pkg', 'PS3_GAME/USRDIR/DATA/a.bin',
+                           'PS3_GAME/USRDIR/EBOOT.BIN')
+        path = cache.pick_launch_file(files, {'bin', 'elf', 'iso', 'pkg', 'self', 'sfb', 'sfo'})
+        self.assertEqual(os.path.basename(path), 'EBOOT.BIN')
+
 
 if __name__ == '__main__':
     unittest.main()
