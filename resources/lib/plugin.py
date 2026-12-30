@@ -17,7 +17,7 @@ HANDLE = -1
 PATH = ''                                # this listing's own path, Container.FolderPath while it shows
 SORTS = [('name', 30305), ('first_release_date', 30306), ('average_rating', 30307),
          ('created_at', 30308), ('last_played', 30309)]
-RUN_ACTIONS = {'download', 'random', 'details', 'versions', 'sync_now', 'favourite', 'backlog', 'status', 'hide'}
+RUN_ACTIONS = {'download', 'find', 'random', 'details', 'versions', 'sync_now', 'favourite', 'backlog', 'status', 'hide'}
 
 
 def url_for(action, **params):
@@ -68,10 +68,10 @@ def root():
     folder(kodi.L(30003), 'roms', tiles.art('favourites'), favorite='true')
     folder(kodi.L(30023), 'roms', tiles.art('backlog'), statuses='backlogged')
     folder(kodi.L(30030), 'browse', tiles.art('browse'))
-    folder(kodi.L(30004), 'search', tiles.art('search'))
-    li = xbmcgui.ListItem(kodi.L(30008), offscreen=True)
-    li.setArt({'icon': tiles.art('random'), 'thumb': tiles.art('random')})
-    xbmcplugin.addDirectoryItem(HANDLE, url_for('random'), li, isFolder=False)
+    for label, action, tile in ((30004, 'find', 'search'), (30008, 'random', 'random')):
+        li = xbmcgui.ListItem(kodi.L(label), offscreen=True)
+        li.setArt({'icon': tiles.art(tile), 'thumb': tiles.art(tile)})
+        xbmcplugin.addDirectoryItem(HANDLE, url_for(action), li, isFolder=False)
     end()
 
 
@@ -238,12 +238,15 @@ def choose_sort():
         xbmc.executebuiltin('Container.Refresh')
 
 
-def search(client):
+def find(window=None):
+    if not window and xbmc.getInfoLabel('Container.PluginName') != kodi.ADDON_ID:
+        # a favourite: Kodi opens no window until this script ends, so ask in a new one
+        return xbmc.executebuiltin(run_plugin('find', window='games'))
     term = xbmcgui.Dialog().input(kodi.L(30004))
-    end(False)
     if term:
-        # the failed search node isn't in history, so Back from the results returns to root
-        xbmc.executebuiltin('Container.Update({})'.format(url_for('roms', search_term=term, name=term)))
+        results = url_for('roms', search_term=term, name=term)
+        xbmc.executebuiltin('ActivateWindow({},{},return)'.format(window, results) if window
+                            else 'Container.Update({})'.format(results))
 
 
 def random_game(client):
@@ -398,8 +401,11 @@ def dispatch(action, params):
         letters(client, params)
     elif action == 'browse':
         browse(client, params.get('kind'))
-    elif action == 'search':
-        search(client)
+    elif action == 'find':
+        find(params.get('window'))
+    elif action == 'search':                     # the folder a favourite from 0.3.20 or older opens
+        end(False)
+        xbmc.executebuiltin(run_plugin('find', window='games'))
     elif action == 'random':
         random_game(client)
     elif action == 'details':
