@@ -19,6 +19,7 @@ TOPOLOGY = {
                                 '<accepts controller="game.controller.ps.gamepad"/>'
                                 '<accepts controller="game.controller.ps.dualshock"/></port></logicaltopology>',
 }
+IMPORTS = '<addon id="{}"><requires><import addon="game.controller.ps.gamepad"/></requires></addon>'
 
 
 class Controllers(unittest.TestCase):
@@ -68,6 +69,18 @@ class Controllers(unittest.TestCase):
         self.declined.clear()
         cores.install_controllers(['game.libretro.cemu'])
         self.assertEqual(self.calls, ['InstallAddon(game.controller.wiiu.gamepad)'] * 2)
+
+    def test_kodi_offers_the_profiles_a_core_imports(self):
+        with open(os.path.join(self.dir, 'game.libretro.beetle-psx', 'addon.xml'), 'w') as f:
+            f.write(IMPORTS.format('game.libretro.beetle-psx'))
+        cores.install_controllers(['game.libretro.beetle-psx'])
+        self.assertEqual(self.calls, [])
+
+    def test_an_optional_import_is_still_offered(self):
+        with open(os.path.join(self.dir, 'game.libretro.beetle-psx', 'addon.xml'), 'w') as f:
+            f.write(IMPORTS.format('game.libretro.beetle-psx').replace('gamepad"', 'gamepad" optional="true"'))
+        cores.install_controllers(['game.libretro.beetle-psx'])
+        self.assertEqual(self.calls, ['InstallAddon(game.controller.ps.gamepad)'])
 
     def test_a_core_without_topology_needs_nothing(self):
         cores.install_controllers(['game.libretro.mgba'])

@@ -117,25 +117,31 @@ def installed_controllers():
     return _controllers(True)
 
 
-def first_port_controllers(core_id):
-    """Controller profiles the core's first controller port accepts, in its topology.xml's order."""
+def _core_xml(core_id, *path):
     result = kodi.jsonrpc('Addons.GetAddonDetails', addonid=core_id, properties=['path']) or {}
     try:
-        root = ET.parse(os.path.join((result.get('addon') or {})['path'], 'resources', 'topology.xml')).getroot()
+        return ET.parse(os.path.join((result.get('addon') or {})['path'], *path)).getroot()
     except (KeyError, TypeError, OSError, ET.ParseError):
-        return []
-    for port in root.findall('port'):
+        return ET.Element('missing')
+
+
+def first_port_controllers(core_id):
+    """Controller profiles the core's first controller port accepts, in its topology.xml's order."""
+    for port in _core_xml(core_id, 'resources', 'topology.xml').findall('port'):
         if port.get('type') not in ('keyboard', 'mouse'):    # game.libretro reads no type as controller
             return [a.get('controller') for a in port.findall('accepts') if a.get('controller')]
     return []
 
 
 def install_controllers(core_ids):
-    """Offer a profile for each core whose first port has none; Kodi doesn't for its built-in cores."""
+    """Offer a profile for each core whose first port has none. Kodi offers those a core imports itself."""
     declined = set(kodi.read_json(DECLINED_CONTROLLERS_FILE, []) or [])
     for core_id in core_ids:
         accepted = first_port_controllers(core_id)
         if not accepted or declined.intersection(accepted) or installed_controllers().intersection(accepted):
+            continue
+        if any(i.get('addon') in accepted and i.get('optional') != 'true'
+               for i in _core_xml(core_id, 'addon.xml').iter('import')):
             continue
         installable = _controllers(False)
         wanted = next((c for c in accepted if c in installable), None)
