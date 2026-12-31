@@ -1,5 +1,5 @@
 # Kodi Media Center language file
-# Addon Name: RomM
+# Addon Name: RomM Player
 # Addon id: plugin.program.romm
 # Addon Provider: kel-mo
 msgid ""
@@ -285,7 +285,7 @@ msgid "Game tiles"
 msgstr ""
 
 msgctxt "#30311"
-msgid "Shows a picture from one of your games, with the folder's name over it, on RomM's menu. A new picture each day."
+msgid "Shows a picture from one of your games, with the folder's name over it, on the add-on's menu. A new picture each day."
 msgstr ""
 
 msgctxt "#30312"
@@ -587,6 +587,6 @@ msgid "Registered with RomM as {0}"
 msgstr ""
 
 msgctxt "#30725"
-msgid "Allow RomM to copy BIOS files into the emulators' folders and sync in-game saves in Kodi's save folders? You can change this later in the settings."
+msgid "Allow RomM Player to copy BIOS files into the emulators' folders and sync in-game saves in Kodi's save folders? You can change this later in the settings."
 msgstr ""
 
