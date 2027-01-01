@@ -114,7 +114,7 @@ def _ext(name):
 
 
 def _game_files(rom):
-    files = [f for f in (rom.get('files') or []) if (f.get('category') or 'game') not in SKIP_CATEGORIES]
+    files = [f for f in (rom.get('files') or []) if f.get('category') not in SKIP_CATEGORIES]
     return files
 
 

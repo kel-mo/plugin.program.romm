@@ -80,7 +80,7 @@ def platforms(client):
     available = cores.available_clients()
     choices = cores.user_choices()
     hide = kodi.setting_bool('hide_unsupported')
-    items = sorted(client.platforms(), key=lambda p: (p.get('display_name') or p.get('name') or '').lower())
+    items = sorted(client.platforms(), key=lambda p: (p.get('display_name') or '').lower())
     for p in items:
         if not p.get('rom_count'):
             continue
@@ -89,7 +89,7 @@ def platforms(client):
         installable = cores.installable(slug, available, choices)
         if hide and not supported and not installable:
             continue
-        name = p.get('display_name') or p.get('name') or slug
+        name = p.get('display_name') or slug
         label = '{} ({})'.format(name, p['rom_count'])
         if not supported:
             label += ' ' + kodi.L(30014)
@@ -105,12 +105,7 @@ def platforms(client):
 def collections(client, smart=False):
     items = client.smart_collections() if smart else client.collections()
     for c in sorted(items, key=lambda c: (c.get('name') or '').lower()):
-        label = c.get('name') or str(c['id'])
-        count = c.get('rom_count')
-        if count is None and isinstance(c.get('rom_ids'), list):
-            count = len(c['rom_ids'])
-        if count is not None:
-            label = '{} ({})'.format(label, count)
+        label = '{} ({})'.format(c.get('name') or c['id'], c['rom_count'])
         covers = c.get('path_covers_large') or c.get('path_covers_small') or []
         icon = client.asset_url(c.get('path_cover_large') or c.get('path_cover_small') or c.get('url_cover')
                                 or (covers[0] if covers else None))

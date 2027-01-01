@@ -98,9 +98,7 @@ def pair_device_code():
         kodi.error(str(e), kodi.L(30605))
         return False
 
-    verify = init.get('verification_path_complete') or init.get('verification_path') or '/pair/device'
-    if verify.startswith('/'):
-        verify = client.base_url + verify
+    verify = client.base_url + init['verification_path_complete']
     short_url = verify.split('?')[0]
     code = init.get('user_code', '')
     expires_in = int(init.get('expires_in') or 600)

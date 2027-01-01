@@ -187,8 +187,7 @@ class RommClient:
         return self.get('/api/platforms') or []
 
     def roms(self, offset=0, limit=100, **filters):
-        params = dict(offset=offset, limit=limit, with_char_index='false',
-                      with_filter_values='false', with_rom_id_index='false',
+        params = dict(offset=offset, limit=limit, with_char_index='false', with_rom_id_index='false',
                       order_by='name', order_dir='asc')
         params.update(filters)
         page = self.get('/api/roms', **params) or {}
@@ -196,7 +195,7 @@ class RommClient:
 
     def letters(self, **filters):
         """Where each initial starts in a list sorted by name: {letter: offset}, and the total."""
-        params = dict(filters, offset=0, limit=1, with_char_index='true', with_filter_values='false',
+        params = dict(filters, offset=0, limit=1, with_char_index='true',
                       with_rom_id_index='false', order_by='name', order_dir='asc')
         page = self.get('/api/roms', **params) or {}
         return page.get('char_index') or {}, page.get('total', 0)
@@ -268,7 +267,7 @@ class RommClient:
     # ------------------------------------------------------------ save sync
     def negotiate_sync(self, device_id, saves, rom_ids=None):
         """saves: [{rom_id, file_name, slot, emulator, content_hash, updated_at, file_size_bytes}]."""
-        # a save this device no longer lists was lost, never deleted (RomM 5.4+, ignored before)
+        # a save this device no longer lists was lost, never deleted
         body = {'device_id': device_id, 'saves': saves, 'restore_unlisted': True}
         if rom_ids:
             body['rom_ids'] = [int(r) for r in rom_ids]
@@ -322,11 +321,7 @@ class RommClient:
         if not path:
             return ''
         path = quote(path, safe='/:?=&%+,@')       # cover paths carry "?ts=<date with spaces>"
-        if path.startswith('http://') or path.startswith('https://'):
-            return path
-        if path.startswith('/'):
-            return self.base_url + path
-        return '{}/assets/romm/resources/{}'.format(self.base_url, path)
+        return self.base_url + path if path.startswith('/') else path
 
     def asset(self, path):
         """A cover's or screenshot's bytes, from a server path."""
