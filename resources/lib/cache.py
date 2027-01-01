@@ -86,10 +86,6 @@ def kept_ids():
     return set(rid for _mtime, rid in entries() if is_kept(rid))
 
 
-def is_cached(rom_id):
-    return os.path.exists(marker_path(rom_id))
-
-
 def rom_id_for_path(path):
     """Map a file inside the cache (e.g. the path RetroPlayer is playing) back to its ROM id."""
     try:

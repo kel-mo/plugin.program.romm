@@ -31,23 +31,19 @@ class PlayTracker:
 
     MIN_SECONDS = 60
 
-    def __init__(self, client=None):
-        self.fixed_client = client          # None: fresh RommClient per call, settings may change
+    def __init__(self):
         self.rom_id = None
         self.started = None
         self.last_beat = 0
         self.path = kodi.profile_file(QUEUE)
         self.queue = kodi.read_json(self.path) or []
 
-    def _client(self):
-        return self.fixed_client or RommClient(timeout=SERVICE_TIMEOUT)
-
     def _save(self):
         kodi.write_json(self.path, self.queue)
 
     def _call(self, what, fn):
         """fn(client, device_id); returns FAILED instead of raising."""
-        client = self._client()
+        client = RommClient(timeout=SERVICE_TIMEOUT)     # fresh per call, settings may change
         try:
             return device.with_device(client, lambda device_id: fn(client, device_id))
         except ApiError as e:

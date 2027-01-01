@@ -299,7 +299,7 @@ def sync_now(client):
     try:
         uploaded, downloaded = device.with_device(
             client, lambda device_id: saves.sync_all(client, device_id, lambda msg: progress.update(0, msg)))
-    except (NotImplementedError, ApiError) as e:
+    except ApiError as e:
         kodi.log('save sync failed: {}'.format(e))
         kodi.error(kodi.L(30722))
         return

@@ -203,8 +203,8 @@ class RommClient:
     def rom(self, rom_id):
         return self.get('/api/roms/{}'.format(int(rom_id)))
 
-    def random_rom(self, **filters):
-        return self.get('/api/roms/random', **filters)
+    def random_rom(self):
+        return self.get('/api/roms/random')
 
     def collections(self):
         return self.get('/api/collections') or []
@@ -273,14 +273,12 @@ class RommClient:
             body['rom_ids'] = [int(r) for r in rom_ids]
         return self.post('/api/sync/negotiate', body)
 
-    def complete_sync(self, session_id, completed=0, failed=0, play_sessions=None):
+    def complete_sync(self, session_id, completed=0, failed=0):
         body = {'operations_completed': completed, 'operations_failed': failed}
-        if play_sessions:
-            body['play_sessions'] = play_sessions
         return self.post('/api/sync/sessions/{}/complete'.format(int(session_id)), body)
 
-    def saves(self, rom_id=None, rom_ids=None, device_id=None, slot=None):
-        return self.get('/api/saves', rom_id=rom_id, rom_ids=rom_ids, device_id=device_id, slot=slot) or []
+    def saves(self, rom_id):
+        return self.get('/api/saves', rom_id=rom_id) or []
 
     def upload_save(self, rom_id, file_name, data, slot=None, emulator=None, device_id=None, session_id=None,
                     overwrite=False, autocleanup=False):
@@ -305,10 +303,9 @@ class RommClient:
         return self.post('/api/saves/{}/downloaded'.format(int(save_id)), {'device_id': device_id})
 
     # --------------------------------------------------------------- content
-    def rom_content_url(self, rom, file_ids=None):
+    def rom_content_url(self, rom):
         name = rom.get('fs_name') or str(rom['id'])
-        return self.url('/api/roms/{}/content/{}'.format(rom['id'], quote(name)),
-                        file_ids=','.join(str(i) for i in file_ids) if file_ids else None)
+        return self.url('/api/roms/{}/content/{}'.format(rom['id'], quote(name)))
 
     def rom_file_url(self, rom_file):
         return self.url('/api/roms/{}/files/content/{}'.format(rom_file['id'], quote(rom_file['file_name'])))

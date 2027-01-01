@@ -56,10 +56,10 @@ class Progress:
         self.dialog.close()
 
 
-def fill_game_tag(li, rom, platform_name=None, game_client=None):
+def fill_game_tag(li, rom, game_client=None):
     tag = li.getGameInfoTag()
     tag.setTitle(rom.get('name') or rom.get('fs_name_no_tags') or rom.get('fs_name') or '')
-    tag.setPlatform(platform_name or rom.get('platform_display_name') or rom.get('platform_slug') or '')
+    tag.setPlatform(rom.get('platform_display_name') or rom.get('platform_slug') or '')
     meta = rom.get('metadatum') or {}
     if meta.get('genres'):
         tag.setGenres([str(g) for g in meta['genres']])

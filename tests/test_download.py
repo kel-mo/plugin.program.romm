@@ -101,7 +101,7 @@ class ShortRead(unittest.TestCase):
         rom = {'id': 7, 'fs_name': 'g.zip', 'fs_size_bytes': 1000, 'files': [{'id': 1, 'file_name': 'g.zip'}]}
         with self.assertRaises(ApiError):
             cache.ensure_rom(rom, self.client)
-        self.assertFalse(cache.is_cached(7))
+        self.assertIsNone(cache.marker(7))
 
 
 if __name__ == '__main__':
