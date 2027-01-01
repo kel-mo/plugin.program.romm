@@ -19,7 +19,7 @@ import xbmc
 from . import kodi
 
 CLIENT = 'kodi'
-MIN_SERVER = (5, 0, 0)
+MIN_SERVER = (5, 5, 2)
 CHUNK = 1024 * 1024
 TIMEOUT = 30
 

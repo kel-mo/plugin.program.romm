@@ -41,12 +41,12 @@ class RunPluginActions(unittest.TestCase):
                 self.assertIsNone(self.run_action(f'?action={action}&rom_id=1'))
 
     def test_failed_run_action_ends_no_directory(self):
-        xbmcaddon.SETTINGS.update({'server_url': self.server.url, 'token': 't'})
+        xbmcaddon.SETTINGS.update({'server_url': self.server.url, 'token': 't', 'server_checked': '5.5.2'})
         self.server.reply = support.status(500)
         self.assertIsNone(self.run_action('?action=details&rom_id=1'))
 
     def test_failed_listing_still_ends_directory(self):
-        xbmcaddon.SETTINGS.update({'server_url': self.server.url, 'token': 't'})
+        xbmcaddon.SETTINGS.update({'server_url': self.server.url, 'token': 't', 'server_checked': '5.5.2'})
         self.server.reply = support.status(500)
         self.assertIs(self.run_action('?action=platforms'), False)
 

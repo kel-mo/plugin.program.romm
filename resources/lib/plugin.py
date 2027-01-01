@@ -389,6 +389,7 @@ def run(argv):
 
 def dispatch(action, params):
     client = RommClient()
+    auth.check_paired_server(client)
     if action == 'platforms':
         platforms(client)
     elif action == 'collections':

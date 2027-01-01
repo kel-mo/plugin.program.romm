@@ -7,7 +7,7 @@ Browse your games, and Kodi downloads each one (with its BIOS files) when you
 play it, using its built-in RetroPlayer emulators. Saves and play time sync
 back to RomM.
 
-Needs RomM 5.0 or newer, and Kodi 22.
+Needs RomM 5.5.2 or newer, and Kodi 22.
 
 ## Install
 

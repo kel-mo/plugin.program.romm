@@ -29,10 +29,21 @@ def _store(client, payload):
     kodi.notify(kodi.L(30604, client.base_url))
 
 
+def _dotted(version):
+    return '.'.join(map(str, version))
+
+
 def _check_server(client):
     version = client.server_version()
     if version < MIN_SERVER:
-        raise ApiError(kodi.L(30621, '.'.join(map(str, version))))
+        raise ApiError(kodi.L(30621, _dotted(version), _dotted(MIN_SERVER)))
+    kodi.set_setting('server_checked', _dotted(MIN_SERVER))
+
+
+def check_paired_server(client):
+    """Ask a server paired before the minimum went up for its version, until it passes."""
+    if kodi.setting('server_checked') != _dotted(MIN_SERVER):
+        _check_server(client)
 
 
 def _client_or_prompt():

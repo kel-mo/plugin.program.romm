@@ -30,7 +30,7 @@ class Search(unittest.TestCase):
 
     def test_older_favourite_asks_in_a_new_script(self):
         del xbmc.BUILTINS[:]
-        with mock.patch.object(plugin, 'end') as end:
+        with mock.patch.object(plugin, 'end') as end, mock.patch.object(plugin.auth, 'check_paired_server'):
             plugin.dispatch('search', {})
         end.assert_called_once_with(False)
         self.assertEqual([b.split('(')[0] for b in xbmc.BUILTINS], ['RunPlugin'])

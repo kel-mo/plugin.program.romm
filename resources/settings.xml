@@ -85,6 +85,17 @@
           <control type="toggle"/>
           <visible>false</visible>
         </setting>
+        <setting id="server_checked" type="string" label="" help="">
+          <level>4</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading></heading>
+          </control>
+          <visible>false</visible>
+        </setting>
       </group>
     </category>
     <category id="playback" label="30200" help="">

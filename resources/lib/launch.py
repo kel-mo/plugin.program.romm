@@ -7,7 +7,7 @@ import traceback
 import xbmcgui
 import xbmcplugin
 
-from . import bios, cache, cores, kodi
+from . import auth, bios, cache, cores, kodi
 from .api import ApiError, AuthError, RommClient
 
 
@@ -165,6 +165,7 @@ def resolve(handle, rom_id):
     client = RommClient()
     progress = None
     try:
+        auth.check_paired_server(client)
         rom = client.rom(rom_id)
         slug = cores.rom_platform(rom)
         # before Progress: Kodi's install job closes the progress dialog
@@ -204,6 +205,7 @@ def download_only(rom_id):
     client = RommClient()
     progress = None
     try:
+        auth.check_paired_server(client)
         rom = client.rom(rom_id)
         ask_sync()
         progress = Progress(kodi.L(30608, rom.get('name') or ''))
