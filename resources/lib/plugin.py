@@ -399,9 +399,6 @@ def dispatch(action, params):
         browse(client, params.get('kind'))
     elif action == 'find':
         find(params.get('window'))
-    elif action == 'search':                     # the folder a favourite from 0.3.20 or older opens
-        end(False)
-        xbmc.executebuiltin(run_plugin('find', window='games'))
     elif action == 'random':
         random_game(client)
     elif action == 'details':

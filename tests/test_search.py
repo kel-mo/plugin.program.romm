@@ -28,14 +28,6 @@ class Search(unittest.TestCase):
     def test_cancel_does_nothing(self):
         self.assertEqual(self.find(''), [])
 
-    def test_older_favourite_asks_in_a_new_script(self):
-        del xbmc.BUILTINS[:]
-        with mock.patch.object(plugin, 'end') as end, mock.patch.object(plugin.auth, 'check_paired_server'):
-            plugin.dispatch('search', {})
-        end.assert_called_once_with(False)
-        self.assertEqual([b.split('(')[0] for b in xbmc.BUILTINS], ['RunPlugin'])
-        self.assertIn('window=games', xbmc.BUILTINS[0])
-
     def test_menu_lists_search_as_an_item(self):
         added = {}
         with mock.patch.object(plugin.auth, 'is_paired', return_value=True), \
