@@ -48,6 +48,15 @@ def set_setting_bool(key, value):
     ADDON.setSettingBool(key, value)
 
 
+def state(key):
+    """A note shared by the add-on's running scripts, gone when Kodi ends."""
+    return xbmcgui.Window(10000).getProperty('{}.{}'.format(ADDON_ID, key))
+
+
+def set_state(key, value=''):
+    xbmcgui.Window(10000).setProperty('{}.{}'.format(ADDON_ID, key), value)
+
+
 def log(msg):
     xbmc.log('[{}] {}'.format(ADDON_ID, msg), xbmc.LOGDEBUG)
 

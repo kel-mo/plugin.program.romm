@@ -9,7 +9,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from . import auth, cache, cores, device, fanart, icons, kodi, launch, props, tiles
+from . import auth, cache, cores, device, fanart, favourites, icons, kodi, launch, props, tiles
 from .api import ApiError, AuthError, RommClient
 
 BASE = 'plugin://{}/'.format(kodi.ADDON_ID)
@@ -17,7 +17,8 @@ HANDLE = -1
 PATH = ''                                # this listing's own path, Container.FolderPath while it shows
 SORTS = [('name', 30305), ('first_release_date', 30306), ('average_rating', 30307),
          ('created_at', 30308), ('last_played', 30309)]
-RUN_ACTIONS = {'download', 'find', 'random', 'details', 'versions', 'sync_now', 'favourite', 'backlog', 'status', 'hide'}
+RUN_ACTIONS = {'download', 'download_favourites', 'find', 'random', 'details', 'versions', 'sync_now', 'favourite',
+               'backlog', 'status', 'hide'}
 
 
 def url_for(action, **params):
@@ -195,6 +196,11 @@ def roms(client, params):
     xbmcplugin.setContent(HANDLE, 'games')
     if params.get('name'):
         xbmcplugin.setPluginCategory(HANDLE, params['name'])
+    if filters.get('favorite') and items and not offset:
+        li = xbmcgui.ListItem(kodi.L(30038), offscreen=True)
+        li.setArt({'icon': tiles.art('favourites'), 'thumb': tiles.art('favourites')})
+        li.setProperty('SpecialSort', 'top')
+        xbmcplugin.addDirectoryItem(HANDLE, url_for('download_favourites'), li, isFolder=False)
     if filters['order_by'] == 'name' and (total or 0) > limit:          # a long list by name: skip to an initial
         folder(kodi.L(30037), 'letters', **{k: v for k, v in params.items() if k not in ('action', 'offset')})
     fanart.queue(items, PATH)
@@ -409,6 +415,11 @@ def dispatch(action, params):
         versions(client, params['rom_id'])
     elif action == 'sync_now':
         sync_now(client)
+    elif action == 'download_favourites':
+        if params.get('background'):
+            favourites.download(client)
+        else:                                    # Kodi waits for a script started from a list
+            xbmc.executebuiltin(run_plugin(action, background=1))
     elif action == 'favourite':
         props.favourite(client, params['rom_id'], params.get('add') == '1')
     elif action == 'backlog':

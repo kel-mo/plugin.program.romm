@@ -15,6 +15,7 @@ from .cores import LAUNCH_PRIORITY
 
 MARKER = '.romm.json'
 EXTRACTED = '.romm-extracted'
+FAVOURITES = 'favourites.json'
 ABANDONED_AFTER = 24 * 3600
 ARCHIVE_EXTS = {'zip', '7z'}
 # disc images, which a core that reads zips (Saturn's, for ST-V sets) can't read from one
@@ -159,6 +160,13 @@ def make_room(rom_id, need, title=''):
     free = shutil.disk_usage(root()).free
     if free < need:
         raise ApiError(kodi.L(30645, title or rom_id, _gb(need), _gb(free)))
+
+
+def is_current(rom):
+    """True when this game is downloaded and hasn't changed on the server since."""
+    m = marker(rom['id'])
+    return bool(m and all(os.path.exists(p) for p in m.get('files') or [])
+                and (is_kept(rom['id']) or not _stale(rom, m, rom_dir(rom['id']))))
 
 
 def ensure_rom(rom, client, progress=None):
@@ -407,6 +415,28 @@ def entries():
     return sorted(out)
 
 
+def favourites():
+    """Ids of the favourites when last seen in RomM."""
+    return set(kodi.read_json(kodi.profile_file(FAVOURITES)) or [])
+
+
+def remember_favourites(ids):
+    if set(ids) != favourites():
+        kodi.write_json(kodi.profile_file(FAVOURITES), sorted(ids))
+
+
+def spare():
+    """Bytes that fit once every game evict() may remove is gone, leaving the favourites."""
+    free = shutil.disk_usage(root()).free
+    pct = kodi.setting_int('cache_limit_pct')
+    if pct <= 0:
+        return free * 9 // 10                            # unpacking needs some as well
+    size = dir_size(root())
+    favs = favourites()
+    removable = sum(dir_size(rom_dir(rid)) for _mtime, rid in entries() if rid not in favs and not is_kept(rid))
+    return (size + free) * pct // 100 - size + removable
+
+
 def remove(rom_id):
     shutil.rmtree(rom_dir(rom_id), ignore_errors=True)
 
@@ -444,7 +474,8 @@ def evict(keep_rom_id=None, need=0):
     size = dir_size(root())
     limit = (size + shutil.disk_usage(root()).free) * pct // 100   # share of cache plus free space
     held = False
-    for _mtime, rid in entries():
+    favs = favourites()
+    for _mtime, rid in sorted(entries(), key=lambda e: (e[1] in favs, e)):      # favourites last
         if size + need <= limit:
             break
         if rid == keep_rom_id:

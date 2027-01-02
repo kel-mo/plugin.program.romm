@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """Prepare a ROM locally and hand it to RetroPlayer."""
+import contextlib
 import datetime
 import os
+import time
 import traceback
 
 import xbmc
@@ -12,6 +14,9 @@ from . import auth, bios, cache, cores, kodi
 from .api import ApiError, AuthError, RommClient
 
 ARCHIVE_ADDON = 'vfs.libarchive'
+STARTING = 'starting'                    # kodi.state: a game is being fetched to play
+FETCHING = 'fetching'                    # kodi.state: the favourites download is at work on a game
+WAIT = 120
 
 
 def _human(n):
@@ -145,6 +150,21 @@ def can_unpack(rom):
     return False
 
 
+@contextlib.contextmanager
+def going_first():
+    """Pauses the favourites download, which may be on the same file."""
+    kodi.set_state(STARTING, '1')
+    try:
+        monitor = xbmc.Monitor()
+        end = time.time() + WAIT
+        while kodi.state(FETCHING) and time.time() < end and not monitor.waitForAbort(0.1):
+            pass
+        kodi.set_state(FETCHING)                         # after WAIT it was left by a script that died
+        yield
+    finally:
+        kodi.set_state(STARTING)
+
+
 def prepare(rom, client, progress, want_play=True):
     """Download, extract, mirror BIOS. Returns (launch_path, game_client or None)."""
     slug = cores.rom_platform(rom)
@@ -201,7 +221,8 @@ def resolve(handle, rom_id):
             return
         ask_sync()
         progress = Progress(kodi.L(30608, rom.get('name') or ''))
-        launch_path, game_client = prepare(rom, client, progress)
+        with going_first():
+            launch_path, game_client = prepare(rom, client, progress)
         progress.close()
         progress = None
         if not launch_path:
@@ -238,7 +259,8 @@ def download_only(rom_id):
             return
         ask_sync()
         progress = Progress(kodi.L(30608, rom.get('name') or ''))
-        prepare(rom, client, progress, want_play=False)
+        with going_first():
+            prepare(rom, client, progress, want_play=False)
         progress.close()
         kodi.notify(kodi.L(30624), rom.get('name'))
     except Exception as e:

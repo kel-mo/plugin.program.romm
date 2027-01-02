@@ -3,7 +3,7 @@
 import xbmc
 import xbmcgui
 
-from . import kodi
+from . import cache, kodi
 from .api import ApiError, AuthError
 
 STATUSES = [(None, 30024), ('incomplete', 30025), ('finished', 30026), ('completed_100', 30027),
@@ -33,7 +33,9 @@ def favourite_ids(client):
     except ApiError as e:
         kodi.log('favourites lookup failed: {}'.format(e))
         return None
-    return set(fav.get('rom_ids') or []) if fav else set()
+    ids = set(fav.get('rom_ids') or []) if fav else set()
+    cache.remember_favourites(ids)
+    return ids
 
 
 def _apply(change, message):

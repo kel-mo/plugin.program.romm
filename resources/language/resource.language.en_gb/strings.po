@@ -170,6 +170,10 @@ msgctxt "#30037"
 msgid "Jump to letter"
 msgstr ""
 
+msgctxt "#30038"
+msgid "Download favourites"
+msgstr ""
+
 # Settings: server 30100-30199
 
 msgctxt "#30100"
@@ -327,7 +331,7 @@ msgid "Keep at most"
 msgstr ""
 
 msgctxt "#30404"
-msgid "Oldest games are removed when the download folder takes more than this share of the disk space it can use. 0 disables the limit."
+msgid "Oldest games are removed when the download folder takes more than this share of the disk space it can use, favourites last. 0 disables the limit."
 msgstr ""
 
 msgctxt "#30405"
@@ -518,6 +522,42 @@ msgstr ""
 
 msgctxt "#30646"
 msgid "This game is a .7z file. To unpack it, Kodi needs the add-on \"Archive support\" (vfs.libarchive)."
+msgstr ""
+
+msgctxt "#30647"
+msgid "No favourites left to download"
+msgstr ""
+
+msgctxt "#30648"
+msgid "Favourites to download: {0} ({1}). Start now?"
+msgstr ""
+
+msgctxt "#30649"
+msgid "Favourites to download: {0} ({1}). The download folder only has room for {2} of them. Download those?"
+msgstr ""
+
+msgctxt "#30650"
+msgid "Favourites to download: {0} ({1}). The download folder only has room for {2}."
+msgstr ""
+
+msgctxt "#30651"
+msgid "Favourites downloaded: {0} of {1}"
+msgstr ""
+
+msgctxt "#30652"
+msgid "Failed: {0}"
+msgstr ""
+
+msgctxt "#30653"
+msgid "Kodi has no emulator for: {0}"
+msgstr ""
+
+msgctxt "#30654"
+msgid "Paused for another game"
+msgstr ""
+
+msgctxt "#30655"
+msgid "Your favourites are downloading. Stop?"
 msgstr ""
 
 # Settings: sync 30700-30799
