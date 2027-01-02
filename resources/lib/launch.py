@@ -4,11 +4,14 @@ import datetime
 import os
 import traceback
 
+import xbmc
 import xbmcgui
 import xbmcplugin
 
 from . import auth, bios, cache, cores, kodi
 from .api import ApiError, AuthError, RommClient
+
+ARCHIVE_ADDON = 'vfs.libarchive'
 
 
 def _human(n):
@@ -121,6 +124,27 @@ def ask_sync():
     kodi.set_setting_bool('sync_asked', True)
 
 
+def _archive_addon_enabled():
+    """True or False, or None when it isn't installed."""
+    details = kodi.jsonrpc('Addons.GetAddonDetails', addonid=ARCHIVE_ADDON, properties=['enabled']) or {}
+    return (details.get('addon') or {}).get('enabled')
+
+
+def can_unpack(rom):
+    """Before the download: Kodi's own install (or enable) prompt for the add-on a .7z needs."""
+    if not cache.needs_archive_addon(rom, cores.extensions(cores.rom_platform(rom))):
+        return True
+    enabled = _archive_addon_enabled()
+    if enabled:
+        return True
+    builtin = 'InstallAddon' if enabled is None else 'EnableAddon'
+    xbmc.executebuiltin('{}({})'.format(builtin, ARCHIVE_ADDON), True)
+    if _archive_addon_enabled():
+        return True
+    xbmcgui.Dialog().ok(rom.get('name') or kodi.ADDON_NAME, kodi.L(30646))
+    return False
+
+
 def prepare(rom, client, progress, want_play=True):
     """Download, extract, mirror BIOS. Returns (launch_path, game_client or None)."""
     slug = cores.rom_platform(rom)
@@ -172,6 +196,9 @@ def resolve(handle, rom_id):
         if not cores.candidates(slug) and not cores.offer_install(slug, rom.get('platform_display_name') or slug):
             xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
             return
+        if not can_unpack(rom):
+            xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
+            return
         ask_sync()
         progress = Progress(kodi.L(30608, rom.get('name') or ''))
         launch_path, game_client = prepare(rom, client, progress)
@@ -207,6 +234,8 @@ def download_only(rom_id):
     try:
         auth.check_paired_server(client)
         rom = client.rom(rom_id)
+        if not can_unpack(rom):
+            return
         ask_sync()
         progress = Progress(kodi.L(30608, rom.get('name') or ''))
         prepare(rom, client, progress, want_play=False)

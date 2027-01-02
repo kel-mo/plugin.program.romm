@@ -516,6 +516,10 @@ msgctxt "#30645"
 msgid "Not enough space to download {0}: it needs {1} and {2} is free."
 msgstr ""
 
+msgctxt "#30646"
+msgid "This game is a .7z file. To unpack it, Kodi needs the add-on \"Archive support\" (vfs.libarchive)."
+msgstr ""
+
 # Settings: sync 30700-30799
 
 msgctxt "#30700"

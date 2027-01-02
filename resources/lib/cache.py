@@ -210,6 +210,20 @@ def ensure_rom(rom, client, progress=None):
     return directory, local
 
 
+def needs_archive_addon(rom, supported_exts):
+    """True when this game is a single .7z the cores can't read, so Kodi has to unpack it."""
+    if '7z' in (supported_exts or ()):
+        return False
+    m = marker(rom['id'])
+    if m and not _stale(rom, m, rom_dir(rom['id'])):
+        names = m.get('files') or []
+    elif _in_folder(rom):
+        names = [f.get('file_name') or '' for f in _game_files(rom)]
+    else:
+        names = [rom.get('fs_name') or '']
+    return len(names) == 1 and _ext(names[0]) == '7z'
+
+
 def extract_if_needed(local_files, supported_exts, progress=None, keep_archives=False):
     """Unpack a single archive unless the platform's cores read it as it is."""
     if len(local_files) != 1 or _ext(local_files[0]) not in ARCHIVE_EXTS:
